@@ -5,6 +5,10 @@
 
 #include <memory>
 #include <string>
+#include <array>
+#include <utility>
+
+static int pos=0;
 
 class Tokenizer {
 
@@ -16,25 +20,35 @@ class Tokenizer {
     };
 
 public:
-    struct Node {
-        char value;
-        Type type;
-        std::shared_ptr<Node> left;
-        std::shared_ptr<Node> right;
-        short precedence;
 
-        Node(char v,
-             Type t,
-             std::shared_ptr<Node> l = nullptr,
-             std::shared_ptr<Node> r = nullptr,
-             short p = 0):
-            value(v), type(t), left(std::move(l)), right(std::move(r)), precedence(p) {}
+    enum Child {
+        LEFT,
+        RIGHT,
     };
 
-    static std::shared_ptr<Node> postfix(std::string input);
+    struct Node {
+        Type type;
+        char value;
+        short precedence;
+        std::array<std::shared_ptr<Node>,2> children;
+
+        Node(char v=' ',
+            Type t=NONE,
+            short p=999,
+            std::array<std::shared_ptr<Node>,2> child={nullptr,nullptr})
+        :value(v),
+        type(t),
+        precedence(p),
+        children(std::move(child)){}
+
+    };
+
+
+
+    static std::shared_ptr<Node> postfix(std::string input,int offset=0);
     static std::string traverse(std::shared_ptr<Node> root);
 private:
-    static void insert(std::shared_ptr<Node> appendNode, std::shared_ptr<Node> placement, char side='l');
+    static void insert(std::shared_ptr<Node> appendNode, std::shared_ptr<Node> placement, Child side);
 };
 
 
