@@ -6,20 +6,20 @@
 #include <memory>
 #include <string>
 #include <array>
+#include <optional>
 #include <utility>
 
-static int pos=0;
 
 class Tokenizer {
 
+
+public:
     enum Type {
         OP,
         IDEN,
         ROOT,
         NONE,
     };
-
-public:
 
     enum Child {
         LEFT,
@@ -44,11 +44,11 @@ public:
     };
 
 
-
-    static std::shared_ptr<Node> postfix(std::string input,int offset=0);
+    static std::shared_ptr<Node> postfix(std::string input,size_t& i, std::optional<std::shared_ptr<Node>> curr=std::nullopt);
     static std::string traverse(std::shared_ptr<Node> root);
 private:
-    static void insert(std::shared_ptr<Node> appendNode, std::shared_ptr<Node> placement, Child side);
+    static short findPrecedence(const std::shared_ptr<Node>& node);
+    static void insert(std::shared_ptr<Node> parent, Child parentInsert, std::shared_ptr<Node> child, std::optional<Child> childInsert=std::nullopt);
 };
 
 

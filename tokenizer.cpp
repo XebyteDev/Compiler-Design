@@ -2,11 +2,16 @@
 // Created by Jonah Guymon on 9/1/26.
 //
 #include "tokenizer.h"
+#include <algorithm>
 #include <iostream>
+#include <print>
 #include <unordered_set>
 
 
 static const std::unordered_set operators={'(',')','+','>','*'};
+
+
+
 
 //Lexer rules
 //1. If a char is added, bias the left side of the tree
@@ -17,72 +22,113 @@ static const std::unordered_set operators={'(',')','+','>','*'};
 //5. '(' opens a sub-problem and ')' closes subproblems
 //6. '*' is appended on the lst node inserted before it
 //7. nodes with lower precedence go down and nodes with higher precedence go up the tree
+const auto root=std::make_shared<Tokenizer::Node>(' ',Tokenizer::ROOT,-1);
+auto parentIden=root;
+std::shared_ptr<Tokenizer::Node> Tokenizer::postfix
+    (std::string input, size_t& i, std::optional<std::shared_ptr<Node>> curr) {
+    bool seqId=true;
+    auto current=curr.value_or(root);
 
-std::shared_ptr<Tokenizer::Node> Tokenizer::postfix(std::string input, int offset) {
-    bool isLastBinaryOp=true;
-    Child insertSide=LEFT;
-    std::shared_ptr<Node> root=std::make_shared<Node>(' ',ROOT);
-    auto current=root;
+    if (curr.has_value()) {
+        if (current->precedence==2) {
+            seqId=false;
+        }
+    }
 
-    for (int i=offset; i<input.length(); i++) {
-        auto node = std::make_shared<Node>(input[i],operators.contains(input[i])? OP:IDEN,999);
-        if (node->type==IDEN) {
-           if (!isLastBinaryOp) {
-               // iterator node becomes the right leaf of implicit concatenation node then implicit concatenation becomes iterator node
-               auto concat = std::make_shared<Node>('>',OP,2);
-               concat->children[RIGHT]=node;
-               node=concat;
-           }
-               //insert iterator node to the side of the operation it need to go to
-            if (current->type!=ROOT) {
-                insertSide=!current->children[LEFT] ? LEFT:RIGHT;
-            }else {
-                insertSide=LEFT;
-            }
-                insert(node,current, insertSide);
-                isLastBinaryOp=false;
-
-
-        }else if (node->type==OP){
-            //explicit concatenate / explicit or
-                //hierarchy of precedence goes as follows identifier/root nodes(999)->'*'(3) -> implicit '>'(2) -> explicit '>'(1) -> '+'(0)
-                //grabs all nodes with lower or equal precedence and then puts it on its left
-                //the rest of the expression will go on its right
-            if (node->value=='+'||node->value=='>') {
-                node->precedence = node->value=='+'? 0:1;
-                isLastBinaryOp=true;
-            }
-            //recursive call on grouping start
-                // returns the child of the recursive root node
-                // attach returned node to the side of the expression still open
-                // if the parent node is not an operator, a implicit concatenation must be added
-
-            //return statement on grouping end
-                //if a recursive call opens and then closes immediately it should append the null character to the tree
-
-            //closure
-                //kleene closure becomes the parent of the last node added to the tree
-            if (node->value=='*') {
-                insert(node,current,insertSide);
-            }
+    for (; i<input.length(); i++) {
+        //1. create a node every iteration
+        char c=input[i]; bool isOp=operators.contains(c);
+        auto node =std::make_shared<Node>(c,isOp?OP:IDEN);
+        //2. check if the node is an identifier or an operator
+        if (node->value=='*') {
+            node->precedence=3;
+            insert(parentIden,parentIden->children[RIGHT]?RIGHT:LEFT,node);
+            continue;
         }
 
+
+        if (node->type==IDEN) {
+            //3.a check if there was an identifier before this one
+            if (!seqId) {
+                //3.a.i if there was an identifier before it create a concatenate node and append the identifier to the right side
+                auto concat=std::make_shared<Node>('>',OP);
+                concat->children[RIGHT]=node;
+                parentIden=concat;
+                node=concat;
+            }else {
+                //3.a.ii If its the first identifier in a sequence, it is inserted on the left of current
+                parentIden=current;
+                insert(current,LEFT,node);
+                seqId=false;
+            }
+
+        }
+        if (node->type==OP) {
+            //3.b find the precedence level of the operator
+            node->precedence=findPrecedence(node);
+            //4.if precedence < 1 then reset the seqId
+            if (node->precedence<1) {
+                seqId=true;
+            }
+            //5. if an operators precedence is lower -> return so the parent can check its precedence
+            // additionally you get the offset value of the for loop the program doesnt recompute the tree
+             if (node->precedence <= current->precedence){
+                i--;
+                break;
+            //6. if an operators precedence is higher -> add to the right side of the tree and recurse
+            }else {
+                auto rhs=postfix(input,++i,node);
+                    insert(current,RIGHT,rhs,LEFT);
+
+            }
+
+
+        }
+
+
+
+
     }
-
-
-
-    return root;
+    // return back up the tree when you have finished the insertion of nodes
+    return current;
 }
 
-    void Tokenizer::insert(std::shared_ptr<Node> appendNode, std::shared_ptr<Node> root, Tokenizer::Child side){
-        // if (root->precedence > appendNode->precedence) {
-        //     side= side==LEFT ? RIGHT:LEFT;
-        // }
-        appendNode->children[side]=root->children[side];
-        root->children[side]=appendNode;
-    }
 
-    std::string Tokenizer::traverse(std::shared_ptr<Node> root) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void Tokenizer::insert(std::shared_ptr<Node> parent,Child parentInsert, std::shared_ptr<Node> child,std::optional<Child> childInsert) {
+    const Child cs= childInsert.value_or(parentInsert);
+    auto tempChild=child;
+    while (tempChild->children[cs]!=nullptr) {
+        tempChild=tempChild->children[cs];
+    }
+    tempChild->children[cs]=parent->children[parentInsert];
+    parent->children[parentInsert]=child;
+}
+
+
+
+
+
+
+
+
+std::string Tokenizer::traverse(std::shared_ptr<Node> root) {
     std::string output="";
         if (!root) {
             return "";
@@ -93,7 +139,22 @@ std::shared_ptr<Tokenizer::Node> Tokenizer::postfix(std::string input, int offse
         return output+=root->value;
     }
 
-
+short Tokenizer::findPrecedence(const std::shared_ptr<Node>& node) {
+    switch (node->value) {
+        case '>':
+            if (node->children[RIGHT]!=nullptr) {
+                return 2;
+            }
+            return 1;
+            break;
+        case '+':
+            return 0;
+            break;
+        default:
+            return node->precedence;
+            break;
+    }
+}
 
 
 

@@ -8,12 +8,13 @@
 const std::vector<std::string> easyTests={
      "",
      "a",
-     "ab",
+     "abc",
      "a+b",
      "a>b",
-     "a*",
+     "a*b*c*",
      "(a)",
-    "(ab)+c",
+    "ab+c",
+    "a+bc",
     "(ab)*",
     "c(ab)",
     "c*(ab)*"
@@ -38,25 +39,24 @@ const std::vector<std::string> testcases={
     "((a)()(b))",//ab> ; FALSE
     "a+((bc)*d)",//abc>*d>+ ; FALSE
 };
-//concatenate not working properly
     int main() {
 
-        // std::string s="a*";
-         int pos=0;
-        // auto root=Tokenizer::postfix(s,pos);
-        // std::cout<<Tokenizer::traverse(root)<<std::endl;
+        std::string s="abc*";
+        size_t pos=0;
+        auto root=Tokenizer::postfix(s,pos);
+        std::cout<<Tokenizer::traverse(root)<<std::endl;
 
 
-        try {
-            for (const auto& input: easyTests) {
-                auto root=Tokenizer::postfix(input,pos);
-                std::cout << Tokenizer::traverse(root) << std::endl;
-                pos=0;
-            }
-        }catch(std::exception& e) {
-            std::cout<< "that didnt happen..."<<std::endl;
-
-        }
+        // try {
+        //     for (const auto& input: easyTests) {
+        //         auto root=Tokenizer::postfix(input,pos);
+        //         std::cout << Tokenizer::traverse(root) << std::endl;
+        //         pos=0;
+        //     }
+        // }catch(std::exception& e) {
+        //     std::cout<< "that didnt happen..."<<std::endl;
+        //
+        // }
 
      return 0;
     }
