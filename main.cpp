@@ -6,18 +6,23 @@
 
 //extra testcases for personal testing
 const std::vector<std::string> easyTests={
-     "",
      "a",
-     "abc",
-     "a+b",
-     "a>b",
-     "a*b*c*",
-     "(a)",
-    "ab+c",
-    "a+bc",
+     "b",
+     "ab",
+     "a+bc",
+     "ab+c",
+     "a*",
+     "ab*",
     "(ab)*",
-    "c(ab)",
-    "c*(ab)*"
+    "(a+b)*",
+    "(a+^)*",
+    "abc",
+    "(abc)*",
+    "(ab+c)",
+    "(a+bc)",
+    "a*b(c)*",
+    "a*b(c+(da)*)*",
+    "a(a+bb)c*(dd+(e*)*)*"
 };
 
 const std::vector<std::string> testcases={
@@ -39,24 +44,25 @@ const std::vector<std::string> testcases={
     "((a)()(b))",//ab> ; FALSE
     "a+((bc)*d)",//abc>*d>+ ; FALSE
 };
-    int main() {
+     int main() {
+    //
+    //     std::string s="";
+         size_t pos=0;
+    //     auto root=Tokenizer::constructNFA(s,pos);
+    //     std::string output="";
+    //     std::cout<<Tokenizer::traverse(root)<<std::endl;
+    //
 
-        std::string s="abc*";
-        size_t pos=0;
-        auto root=Tokenizer::postfix(s,pos);
-        std::cout<<Tokenizer::traverse(root)<<std::endl;
+        try {
+            for (const auto& input: easyTests) {
+                auto root=Tokenizer::constructNFA(input,pos);
+                std::cout << Tokenizer::traverse(root) << std::endl;
+                pos=0;
+            }
+        }catch(std::exception& e) {
+            std::cout<< "that didnt happen..."<<std::endl;
 
-
-        // try {
-        //     for (const auto& input: easyTests) {
-        //         auto root=Tokenizer::postfix(input,pos);
-        //         std::cout << Tokenizer::traverse(root) << std::endl;
-        //         pos=0;
-        //     }
-        // }catch(std::exception& e) {
-        //     std::cout<< "that didnt happen..."<<std::endl;
-        //
-        // }
+        }
 
      return 0;
     }

@@ -14,12 +14,6 @@ class Tokenizer {
 
 
 public:
-    enum Type {
-        OP,
-        IDEN,
-        ROOT,
-        NONE,
-    };
 
     enum Child {
         LEFT,
@@ -27,28 +21,33 @@ public:
     };
 
     struct Node {
-        Type type;
         char value;
         short precedence;
         std::array<std::shared_ptr<Node>,2> children;
 
         Node(char v=' ',
-            Type t=NONE,
-            short p=999,
+            short p=0,
             std::array<std::shared_ptr<Node>,2> child={nullptr,nullptr})
         :value(v),
-        type(t),
         precedence(p),
         children(std::move(child)){}
 
     };
 
 
-    static std::shared_ptr<Node> postfix(std::string input,size_t& i, std::optional<std::shared_ptr<Node>> curr=std::nullopt);
-    static std::string traverse(std::shared_ptr<Node> root);
+    static std::shared_ptr<Node> constructNFA(const std::string &input,
+                                         size_t& i,
+                                         std::optional<std::shared_ptr<Node>> curr=std::nullopt,
+                                         bool implicitConcat=false);
+
+    static std::string traverse(const std::shared_ptr<Node>&root);
 private:
+    static std::shared_ptr<Node> subtree(const std::string& input,
+                                         size_t& i);
+
     static short findPrecedence(const std::shared_ptr<Node>& node);
-    static void insert(std::shared_ptr<Node> parent, Child parentInsert, std::shared_ptr<Node> child, std::optional<Child> childInsert=std::nullopt);
+
+    static void insert(std::shared_ptr<Node> parent,std::shared_ptr<Node> child);
 };
 
 
