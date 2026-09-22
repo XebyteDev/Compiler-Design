@@ -37,17 +37,18 @@ public:
 
     static std::shared_ptr<Node> constructNFA(const std::string &input,
                                          size_t& i,
-                                         std::optional<std::shared_ptr<Node>> curr=std::nullopt,
+                                         const std::optional<std::shared_ptr<Node>>& curr=std::nullopt,
                                          bool implicitConcat=false);
 
     static std::string traverse(const std::shared_ptr<Node>&root);
+
 private:
     static std::shared_ptr<Node> subtree(const std::string& input,
                                          size_t& i);
 
     static short findPrecedence(const std::shared_ptr<Node>& node);
 
-    static void insert(std::shared_ptr<Node> parent,std::shared_ptr<Node> child);
+    static void insert(const std::shared_ptr<Node>& parent,const std::shared_ptr<Node>& child);
 };
 
 

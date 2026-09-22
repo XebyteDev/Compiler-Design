@@ -1,19 +1,25 @@
 //
 // Created by Jonah Guymon on 9/1/26.
 //
-#include "tokenizer.h"
+#include "constructNFA.hpp"
 #include <print>
+#include <vector>
 
+
+//recursive descent regex parser - recurses on every binary operator and every grouping of terms
 std::shared_ptr<Tokenizer::Node> Tokenizer::constructNFA
-    (const std::string &input, size_t& i, std::optional<std::shared_ptr<Node>> curr, bool implicitConcat) {
+    (const std::string &input, size_t& i, const std::optional<std::shared_ptr<Node>>& curr, bool implicitConcat) {
     const auto root=std::make_shared<Node>(' ',999);
     auto current=curr.value_or(root);
 
 
     while (i<input.length()) {
+        //after a grouping is completed in sub stree it need to be re-adjusted for the main loop
         auto start=i;
         std::shared_ptr<Node> node;
         bool grouping=false;
+
+        //checks if a value is a grouping or a single operator/operand
         if (input[i]=='(') {
             node=subtree(input,i);
             node->precedence=998;
@@ -26,6 +32,7 @@ std::shared_ptr<Tokenizer::Node> Tokenizer::constructNFA
         }
 
         if (node->value==')') {
+            //this gives the tree it back to the caller of subtree
             break;
         }
 
@@ -62,10 +69,9 @@ std::shared_ptr<Tokenizer::Node> Tokenizer::constructNFA
 
 
 
-void Tokenizer::insert(std::shared_ptr<Node> parent, std::shared_ptr<Node> child) {
+void Tokenizer::insert(const std::shared_ptr<Node>& parent, const std::shared_ptr<Node>& child) {
         child->children[LEFT]=parent->children[RIGHT];
         parent->children[RIGHT]=child;
-
 }
 
 
@@ -74,7 +80,7 @@ void Tokenizer::insert(std::shared_ptr<Node> parent, std::shared_ptr<Node> child
 
 std::string Tokenizer::traverse(const std::shared_ptr<Node>& root) {
     std::string out;
-    std::vector<std::pair<const Node*, bool>> stack;   // bool = children done
+    std::vector<std::pair<const Node*, bool>> stack;
     if (root) stack.emplace_back(root.get(), false);
 
     while (!stack.empty()) {
@@ -87,7 +93,7 @@ std::string Tokenizer::traverse(const std::shared_ptr<Node>& root) {
     }
     return out;
 }
-
+//could rework this as a way to make it less ambigious
 short Tokenizer::findPrecedence(const std::shared_ptr<Node>& node) {
     switch (node->value) {
         case '+':
