@@ -7,4 +7,7 @@ add_executable(complier_design main.cpp
         constructNFA.hpp
         constructNFA.cpp
         oracleCreator.cpp
-        oracleCreator.hpp)
+        oracleCreator.hpp
+        tokenizer.hpp
+        tokenizer.cpp
+)
