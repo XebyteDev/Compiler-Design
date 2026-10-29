@@ -3,10 +3,9 @@
 //
 #include "oracleCreator.hpp"
 
+#include <stack>
 #include <iostream>
 #include <sstream>
-#include <ranges>
-#include "tokenizer.hpp"
 
 OracleCreator::oracle OracleCreator::generateOracleTable() {
     auto first=generateFirst();
@@ -24,10 +23,7 @@ OracleCreator::oracle OracleCreator::generateOracleTable() {
                     if (w=="epsilon") {
                         continue;
                     }
-                    auto [iter, inserted]= oracleTable[A].emplace(w,static_cast<int>(i));
-                    if (!inserted && iter->second!=static_cast<int>(i)) {
-                        throw std::runtime_error("Not LL(1): "+ A +" on '"+w+"'");
-                    }
+                    oracleTable[A].emplace(w,static_cast<int>(i));
                 }
             }
             ++index;
@@ -40,7 +36,7 @@ OracleCreator::oracle OracleCreator::generateOracleTable() {
     return oracleTable;
 }
 
- OracleCreator::parseSet OracleCreator::generateFirst() {
+ OracleCreator::parseSet OracleCreator::generateFirst() const {
      std::unordered_map<std::string, std::unordered_set<std::string>> first = nonTerminals;
     for (const auto& t: terminals) {
         first[t]={t};
@@ -55,9 +51,12 @@ OracleCreator::oracle OracleCreator::generateOracleTable() {
         for (const auto& [A,reductions]: productions ) {
             for (const auto& reduced : reductions) {
                 auto beta=split(reduced);
+
                 auto rhs= firstOf(beta,first);
+
                 auto sizeBefore=rhs.size();
                 first.at(A).merge(rhs);
+
                 if (sizeBefore!=rhs.size()) {
                     setChanged=true;
                 }
@@ -69,7 +68,7 @@ OracleCreator::oracle OracleCreator::generateOracleTable() {
     return first;
 }
 
-std::unordered_map<std::string, std::unordered_set<std::string>> OracleCreator::generateFollow(parseSet &first) {
+std::unordered_map<std::string, std::unordered_set<std::string>> OracleCreator::generateFollow(const parseSet &first) const {
     auto follow= nonTerminals;
     follow["Goal"]={"eof"};
 
@@ -107,7 +106,7 @@ std::unordered_map<std::string, std::unordered_set<std::string>> OracleCreator::
     return follow;
 }
 
-OracleCreator::productionsSet OracleCreator::generateFirstPlus(parseSet &first, parseSet &follow) {
+OracleCreator::productionsSet OracleCreator::generateFirstPlus(const parseSet &first, const parseSet &follow) const {
     productionsSet firstPlus;
 
     for (const auto& [A,beta]: productions) {
@@ -139,7 +138,7 @@ std::vector<std::string> OracleCreator::split(const std::string &s) {
 
 
 
-std::unordered_set<std::string> OracleCreator::firstOf(std::vector<std::string> beta, parseSet& first) {
+std::unordered_set<std::string> OracleCreator::firstOf(const std::vector<std::string>& beta, const parseSet& first) {
     auto k=beta.size();
 
     auto rhs=first.at(beta.at(0));
@@ -161,7 +160,7 @@ std::unordered_set<std::string> OracleCreator::firstOf(std::vector<std::string> 
 }
 
 
-bool OracleCreator::parse(std::vector<Tokenizer::Token> tokens,const oracle& table) {
+bool OracleCreator::parse(const std::vector<Tokenizer::Token>& tokens,const oracle& table) const {
     size_t i =0;
     auto word= tokens.at(i);
     auto sym=symbolOf(word);
@@ -199,9 +198,9 @@ bool OracleCreator::parse(std::vector<Tokenizer::Token> tokens,const oracle& tab
             const auto& alternatives= productions.at(focus);
             auto beta =split(alternatives.at(cell->second));
             stack.pop();
-            for (size_t i=beta.size(); i-- >0; ) {
-                if (beta.at(i) != "epsilon") {
-                    stack.push(beta.at(i));
+            for (size_t size=beta.size(); size-- >0; ) {
+                if (beta.at(size) != "epsilon") {
+                    stack.push(beta.at(size));
                 }
             }
         }
@@ -210,10 +209,14 @@ bool OracleCreator::parse(std::vector<Tokenizer::Token> tokens,const oracle& tab
 
 }
 
-std::string OracleCreator::symbolOf(const Tokenizer::Token& t) {
+std::string OracleCreator::symbolOf(const Tokenizer::Token& t) const {
     const auto& v = t.value;
     if (v == "eof" || terminals.contains(v)) return v;   // eof, operators, parens
     if (std::isdigit(static_cast<unsigned char>(v[0]))) return "num";
     if (v.contains('.')||v.contains('^')||v.at(0)=='_') return " ";
     return "name";
 }
+
+
+
+

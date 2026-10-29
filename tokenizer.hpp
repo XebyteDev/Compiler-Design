@@ -21,16 +21,19 @@ public:
             std::string value;
             TokenType type;
             Token(std::string  v, TokenType t): value(std::move(v)), type(t) {}
+
+        friend std::ostream& operator<<(std::ostream& os, const Token& t) {
+                return os << t.value;
+            }
+
+
     };
 private:
 
 //TODO: REMOVE NEWLINE CHAR
-    const std::unordered_set<char> delimiters={'+','-',' ','.','^','*','/',';','(',')','\n'};
+    const std::unordered_set<char> delimiters={'+','-',' ','*','/',';','(',')'};
 
-    size_t computeOffset(const std::string& input,size_t& offset);
-
-    TokenType getType(const std::string& token);
-
+    size_t computeOffset(const std::string& input, size_t* offset);
 
 
     public:
