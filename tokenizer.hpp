@@ -30,8 +30,7 @@ public:
     };
 private:
 
-//TODO: REMOVE NEWLINE CHAR
-    const std::unordered_set<char> delimiters={'+','-',' ','*','/',';','(',')'};
+    const std::unordered_set<char> delimiters={'+','-',' ',':','*','/',';','(',')','"'};
 
     size_t computeOffset(const std::string& input, size_t* offset);
 

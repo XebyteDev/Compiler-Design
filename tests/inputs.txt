@@ -251,10 +251,10 @@ var8 = four * three / two + one;
 var8 = 4 * 3 / 2 + one;
 var8 = (((2+3)*4)+(7+(8/2)));
 var8 = (((2+3)*4)+(7+(var1/2)));
-var8 = 5 / 0
+var8 = 5 / 0;
 # rejects;
 temp = var2 = var3;
-int temp = 2;
+int temp = 2
 int32 temp = 2;
 num temp = 2;
 uint32 temp = 2;
