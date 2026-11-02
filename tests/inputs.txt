@@ -1,3 +1,5 @@
+var8 = addTwo(var3, var4);
+var8 = addThree(var3, var4, 5+3);
 var1:int32 = 2;
 print(var1);
 var2:int32 = var1 + var1;

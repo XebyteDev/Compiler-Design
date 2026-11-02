@@ -20,7 +20,7 @@ OracleCreator::oracle OracleCreator::generateOracleTable() {
             auto firstPlusSet=firstPlus.at(A);
             for (size_t i=0; i< firstPlusSet.size(); ++i) {
                 for (const auto& w: firstPlusSet.at(i) ) {
-                    if (w=="epsilon") {
+                    if (w=="Epsilon") {
                         continue;
                     }
                     oracleTable[A].emplace(w,static_cast<int>(i));
@@ -37,11 +37,12 @@ OracleCreator::oracle OracleCreator::generateOracleTable() {
 }
 
  OracleCreator::parseSet OracleCreator::generateFirst() const {
+    std::cout<<"Generating first table"<<std::endl;
      std::unordered_map<std::string, std::unordered_set<std::string>> first = nonTerminals;
     for (const auto& t: terminals) {
         first[t]={t};
     }
-    first["epsilon"]={"epsilon"};
+    first["Epsilon"]={"Epsilon"};
 
 
     bool setChanged=true;
@@ -50,6 +51,7 @@ OracleCreator::oracle OracleCreator::generateOracleTable() {
         std::unordered_set<std::string> rhs;
         for (const auto& [A,reductions]: productions ) {
             for (const auto& reduced : reductions) {
+                //splits productions into individual Terminal/Nonterminal reductions
                 auto beta=split(reduced);
 
                 auto rhs= firstOf(beta,first);
@@ -69,6 +71,7 @@ OracleCreator::oracle OracleCreator::generateOracleTable() {
 }
 
 std::unordered_map<std::string, std::unordered_set<std::string>> OracleCreator::generateFollow(const parseSet &first) const {
+    std::cout<<"Generating follow table"<<std::endl;
     auto follow= nonTerminals;
     follow["Goal"]={"eof"};
 
@@ -90,9 +93,9 @@ std::unordered_map<std::string, std::unordered_set<std::string>> OracleCreator::
 
 
                         auto firstBeta=first.at(beta.at(i));
-                        if (firstBeta.contains("epsilon")) {
+                        if (firstBeta.contains("Epsilon")) {
                             trailer.insert(firstBeta.begin(),firstBeta.end());
-                            trailer.erase("epsilon");
+                            trailer.erase("Epsilon");
                         }else {
                             trailer=firstBeta;
                         }
@@ -107,6 +110,7 @@ std::unordered_map<std::string, std::unordered_set<std::string>> OracleCreator::
 }
 
 OracleCreator::productionsSet OracleCreator::generateFirstPlus(const parseSet &first, const parseSet &follow) const {
+    std::cout<<"Generating firstplus table"<<std::endl;
     productionsSet firstPlus;
 
     for (const auto& [A,beta]: productions) {
@@ -114,7 +118,7 @@ OracleCreator::productionsSet OracleCreator::generateFirstPlus(const parseSet &f
         sets.clear();
         for (const auto& reductions:beta) {
             auto fp= firstOf(split(reductions),first);
-            if (fp.contains("epsilon")) {
+            if (fp.contains("Epsilon")) {
                 const auto& fa= follow.at(A);
                 fp.insert(fa.begin(),fa.end());
             }
@@ -126,13 +130,30 @@ OracleCreator::productionsSet OracleCreator::generateFirstPlus(const parseSet &f
 
 
 std::vector<std::string> OracleCreator::split(const std::string &s) {
-    std::istringstream in(s);
+    const std::unordered_set delimiters={'+','-',':','*','/',';','(',')','"',',',' '};
     std::vector<std::string> out;
     std::string w;
 
-    while (in >> w) {
+    for (const auto ch: s) {
+
+        if (delimiters.contains(ch)) {
+            if (!w.empty()) {
+                out.push_back(w);
+            }
+            if (ch!=' ') {
+                w=ch;
+                out.push_back(w);
+            }
+            w.clear();
+        }else {
+            w+=ch;
+        }
+    }
+    if (!w.empty()) {
         out.push_back(w);
     }
+
+
     return out;
 }
 
@@ -141,26 +162,30 @@ std::vector<std::string> OracleCreator::split(const std::string &s) {
 std::unordered_set<std::string> OracleCreator::firstOf(const std::vector<std::string>& beta, const parseSet& first) {
     auto k=beta.size();
 
+
     auto rhs=first.at(beta.at(0));
-    rhs.erase("epsilon");
+    rhs.erase("Epsilon");
 
     size_t i=0;
-    while (i<k-1 && first.at(beta.at(i)).contains("epsilon")) {
+    while (i<k-1 && first.at(beta.at(i)).contains("Epsilon")) {
         for (const auto& s: first.at(beta.at(i+1))) {
-            if (s!= "epsilon") {
+            if (s!= "Epsilon") {
                 rhs.insert(s);
             }
         }
         ++i;
     }
-    if (i==k-1 && first.at(beta.at(k-1)).contains("epsilon")) {
-        rhs.insert("epsilon");
+    if (i==k-1 && first.at(beta.at(k-1)).contains("Epsilon")) {
+        rhs.insert("Epsilon");
     }
     return rhs;
 }
 
 
 bool OracleCreator::parse(const std::vector<Tokenizer::Token>& tokens,const oracle& table) const {
+    if (tokens.empty()) {
+        return true;
+    }
     size_t i =0;
     auto word= tokens.at(i);
     auto sym=symbolOf(word);
@@ -199,7 +224,7 @@ bool OracleCreator::parse(const std::vector<Tokenizer::Token>& tokens,const orac
             auto beta =split(alternatives.at(cell->second));
             stack.pop();
             for (size_t size=beta.size(); size-- >0; ) {
-                if (beta.at(size) != "epsilon") {
+                if (beta.at(size) != "Epsilon") {
                     stack.push(beta.at(size));
                 }
             }
@@ -213,6 +238,7 @@ std::string OracleCreator::symbolOf(const Tokenizer::Token& t) const {
     const auto& v = t.value;
     if (v == "eof" || terminals.contains(v)) return v;   // eof, operators, parens
     if (std::isdigit(static_cast<unsigned char>(v[0]))) return "num";
+    if (v.contains(' '))return "string";
     if (v.contains('.')||v.contains('^')||v.at(0)=='_') return " ";
     return "name";
 }

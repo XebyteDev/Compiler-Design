@@ -21,41 +21,20 @@ class OracleCreator {
     const std::map<std::string,std::vector<std::string>> productions
         {
             {"Goal",{"Line"}},
-            {"Line",{"Name", "LinePrime"}},
-            {"Line",{"if","(","Expr",")","plz"}},
-            {"Line",{"thx"}},
-            {"LinePrime",{"DeclareVar"}},
-            {"LinePrime",{"AssignVar"}},
-            {"LinePrime",{"FunctionCall"}},
-            {"DeclareVar",{":","Type","AssignVar"}},
-            {"AssignVar",{"=","Expr"}},
-            {"FunctionCall",{"(","Expr",")"}},
-            {"Args",{"ArgsPrime"}},
-            {"Args",{"Epsilon"}},
-            {"ArgsPrime",{"Epsilon"}},
-            {"Type",{"int32"}},
-            {"Type",{"string80"}},
-            {"Type",{"bool"}},
-            {"Expr",{"Term", "ExprPrime"}},
-            {"Expr",{"Epsilon"}},
-            {"ExprPrime",{"Term", "ExprPrime"}},
-            {"ExprPrime",{"+","Term","ExprPrime"}},
-            {"ExprPrime",{"-","Term","ExprPrime"}},
-            {"ExprPrime",{"Epsilon"}},
-            {"Term",{"Factor","TermPrime"}},
-            {"TermPrime",{"*","Factor","TermPrime"}},
-            {"TermPrime",{"/","Factor","TermPrime"}},
-            {"TermPrime",{"%","Factor","TermPrime"}},
-            {"ExprPrime",{"Epsilon"}},
-            {"Factor",{"-","Factor"}},
-            {"Factor",{"+","Factor"}},
-            {"Factor",{"(","Expr",")"}},
-            {"Factor",{"\"","string","\""}},
-            {"Factor",{"num"}},
-            {"Factor",{"boolvalue"}},
-            {"Factor",{"name","FactorPrime"}},
-            {"FactorPrime",{"FunctionCall"}},
-            {"FactorPrime",{"Epsilon"}},
+            {"Line",{"name LinePrime","if ( Expr ) plz thx"}},
+            {"LinePrime",{"DeclareVar ","AssignVar","FunctionCall"}},
+            {"DeclareVar",{": Type AssignVar"}},
+            {"AssignVar",{"= Expr"}},
+            {"FunctionCall",{"( Args )"}},
+            {"Args",{"Expr ArgsPrime","Epsilon"}},
+            {"ArgsPrime",{", Expr ArgsPrime","Epsilon"}},
+            {"Type",{"int32","string80","bool"}},
+            {"Expr",{"Term ExprPrime","Epsilon"}},
+            {"ExprPrime",{"Term ExprPrime","+ Term ExprPrime","- Term ExprPrime","Epsilon"}},
+            {"Term",{"Factor TermPrime"}},
+            {"TermPrime",{"* Factor TermPrime","/ Factor TermPrime","% Factor TermPrime","Epsilon"}},
+            {"Factor",{"name FactorPrime","- Factor","+ Factor","( Expr )","\" string \"","num","name","boolvalue"}},
+            {"FactorPrime",{"FunctionCall","Epsilon"}},
         };
 
     parseSet nonTerminals = [this]() {
@@ -66,7 +45,9 @@ class OracleCreator {
         return temp;
     }();
 
-    const std::unordered_set<std::string> terminals{"name","num","+","-","*","/","(",")","eof","epsilon"};
+    const std::unordered_set<std::string> terminals{
+        "if","plz","thx",":","=","string","boolvalue","name","num","+","-","*","/","(",")","eof","Epsilon",",","\"","int32","string80","bool","%"
+    };
 
     [[nodiscard]]
     parseSet generateFirst() const;

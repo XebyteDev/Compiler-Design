@@ -8,11 +8,12 @@ int main() {
     Tokenizer t;
     OracleCreator oc;
     std::ifstream input("../tests/inputs.txt");
+    auto oracle=oc.generateOracleTable();
     if (!input.is_open()) throw std::runtime_error("Could not open file");
         char ch;
         std::string line;
         bool isComment=false;
-//        do{
+       do{
             line="";
             while (input.get(ch) && ch !=';'){
                 if (ch=='#'){isComment=true;}
@@ -29,14 +30,8 @@ int main() {
                     line="";
                 }
             }
-
-            oc.generateOracleTable();
-            oc.parse(line);
-
-
-
-
-//        }while (input.good());
+            auto tokens = t.tokenize(line);
+       }while (input.good());
 
 
 
