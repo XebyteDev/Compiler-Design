@@ -10,4 +10,7 @@ add_executable(complier_design main.cpp
         oracleCreator.hpp
         tokenizer.hpp
         tokenizer.cpp
+        printer.hpp
+        condenseTree.hpp
+        condenseTree.cpp
 )

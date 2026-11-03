@@ -2,10 +2,9 @@
 // Created by Jonah Guymon on 9/17/26.
 //
 #include "oracleCreator.hpp"
-
+#include "condenseTree.hpp"
 #include <stack>
-#include <iostream>
-#include <sstream>
+
 
 OracleCreator::oracle OracleCreator::generateOracleTable() {
     auto first=generateFirst();
@@ -182,57 +181,47 @@ std::unordered_set<std::string> OracleCreator::firstOf(const std::vector<std::st
 }
 
 
-bool OracleCreator::parse(const std::vector<Tokenizer::Token>& tokens,const oracle& table) const {
-    if (tokens.empty()) {
-        return true;
-    }
-    size_t i =0;
-    auto word= tokens.at(i);
-    auto sym=symbolOf(word);
-    std::stack<std::string> stack;
-    stack.emplace("eof");
-    stack.emplace("Goal");
 
-    auto focus = stack.top();
+OracleCreator::Node* OracleCreator::parse(const std::vector<Tokenizer::Token>& tokens,
+                                          const oracle& table) const {
+    auto* root = new Node("Goal", {});
+    std::stack<Node*> stack;
+    stack.push(root);
 
-    while (true) {
-        if (focus=="eof" && word.value=="eof") {
-            return true;
+    size_t i = 0;
+    auto word = tokens.at(i);
+    auto sym = symbolOf(word);
+
+    while (!stack.empty()) {
+        Node* focus = stack.top();
+
+        if (terminals.contains(focus->data)) {
+            if (focus->data != sym) { freeTree(root); return nullptr; }
+            focus->lexeme = word.value;
+            stack.pop();
+            word = tokens.at(++i);
+            sym = symbolOf(word);
+            continue;
         }
 
-        if (focus=="eof"|| terminals.contains(focus)) {
-            if (focus != sym) {
-                return false;
-            }
-            stack.pop();
-            word=tokens.at(++i);
-            sym=symbolOf(word);
+        auto row = table.find(focus->data);
+        if (row == table.end()) { freeTree(root); return nullptr; }
+        auto cell = row->second.find(sym);
+        if (cell == row->second.end()) { freeTree(root); return nullptr; }
 
-        }else {
-            auto row = table.find(focus);
-            if (row==table.end()) {
-                return false;
-            }
-
-
-
-            auto cell = row->second.find(sym);
-            if (cell==row->second.end()) {
-                return false;
-            }
-            const auto& alternatives= productions.at(focus);
-            auto beta =split(alternatives.at(cell->second));
-            stack.pop();
-            for (size_t size=beta.size(); size-- >0; ) {
-                if (beta.at(size) != "Epsilon") {
-                    stack.push(beta.at(size));
-                }
-            }
-        }
-        focus=stack.top();
+        auto beta = split(productions.at(focus->data).at(cell->second));
+        stack.pop();
+        for (const auto& s : beta)
+            if (s != "Epsilon") focus->children.push_back(new Node(s, beta));
+        for (auto it = focus->children.rbegin(); it != focus->children.rend(); ++it)
+            stack.push(*it);
     }
+    if (sym != "eof") { freeTree(root); return nullptr; }  // leftover input
 
+    CondenseTree::reduceTree(root);
+    return root;
 }
+
 
 std::string OracleCreator::symbolOf(const Tokenizer::Token& t) const {
     const auto& v = t.value;
@@ -244,5 +233,14 @@ std::string OracleCreator::symbolOf(const Tokenizer::Token& t) const {
 }
 
 
+void OracleCreator::freeTree(const Node *n) {
+    if (!n) return;
+    for (Node* child : n->children){
+        std::cout<<child->data<<"\t";
+}
+    std::cout<<std::endl;
+    for (Node* child : n->children)
+        freeTree(child);
+    delete n;
 
-
+}

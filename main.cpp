@@ -2,7 +2,7 @@
 #include "tokenizer.hpp"
 #include <iostream>
 #include <fstream>
-
+#include "printer.hpp"
 
 int main() {
     Tokenizer t;
@@ -13,7 +13,7 @@ int main() {
         char ch;
         std::string line;
         bool isComment=false;
-       do{
+    do{
             line="";
             while (input.get(ch) && ch !=';'){
                 if (ch=='#'){isComment=true;}
@@ -31,6 +31,12 @@ int main() {
                 }
             }
             auto tokens = t.tokenize(line);
+        std::cout<<line<<std::endl;
+        if (!tokens.empty()) {
+            auto root =oc.parse(tokens,oracle);
+            //the print function was made by claude because I hate interfaces
+            printTree(root);
+        }
        }while (input.good());
 
 
@@ -39,3 +45,35 @@ int main() {
 
      return 0;
 }
+
+
+
+
+
+
+
+/*Assignment 4 Discussion
+ * we need to start turning our parse tree into a series of assembly instructions
+ *
+ * when we jump to a new label via a function call we should save the rbp so we can come back to this point
+ * in the program later
+ *          push rbp
+ *          mov  rbo,rsp
+ *          sub  rsp,10
+ *          mov  DWORD PTR [rbp-0xc], 0x2 # offsets the rpb by 12 bytes and then adds the value places the value 0x2
+ *          mov  DWORD PTR [rbp-0x8], 0x3
+ *          {....}
+ *          call 0x555555555129 <mul>
+ *              What is going on in this instruction
+ *                  rbp: 0x..ffe210         rsp: 0x..ffe200
+ *                  we go 4 words behind the stack points and we can find our inputs
+ *                  when we step into <mul>
+ *                      rbp stays the same, rsp now at 0x..fe1f8 effectively adding 8 bytes to the stack
+ *                          call stores the instruction on the stack it was last on so that it can jump back
+ *                           when done with the function
+ *
+ *                  everytime we push/pop the rsp gets offset by 8 bytes(64 bit address)
+ *                  return pops off of rsp to main()'s rip (mains current instruction pointer    )
+ *
+ *
+ */

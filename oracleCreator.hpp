@@ -2,17 +2,26 @@
 // Created by Jonah Guymon on 9/17/26.
 //
 #pragma once
+#include <algorithm>
 #include <iostream>
 #include <map>
 #include <ranges>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 #include <unordered_set>
 #include "tokenizer.hpp"
 
 class OracleCreator {
-
-
+public:
+    enum class productionType: int {
+        Terminal,
+        NonTerminal,
+        Operator,
+        Delimiter,
+        Sentinel,
+    };
+private:
     using oracle=std::unordered_map<std::string, std::unordered_map<std::string, int>>;
     using parseSet=std::unordered_map<std::string,std::unordered_set<std::string>>;
     using productionsSet=std::unordered_map<std::string, std::vector<std::unordered_set<std::string>>>;
@@ -30,10 +39,10 @@ class OracleCreator {
             {"ArgsPrime",{", Expr ArgsPrime","Epsilon"}},
             {"Type",{"int32","string80","bool"}},
             {"Expr",{"Term ExprPrime","Epsilon"}},
-            {"ExprPrime",{"Term ExprPrime","+ Term ExprPrime","- Term ExprPrime","Epsilon"}},
+            {"ExprPrime",{"+ Term ExprPrime","- Term ExprPrime","Epsilon"}},
             {"Term",{"Factor TermPrime"}},
             {"TermPrime",{"* Factor TermPrime","/ Factor TermPrime","% Factor TermPrime","Epsilon"}},
-            {"Factor",{"name FactorPrime","- Factor","+ Factor","( Expr )","\" string \"","num","name","boolvalue"}},
+            {"Factor",{"name FactorPrime","\" string \"","num","name","boolvalue","- Factor","+ Factor","( Expr )",}},
             {"FactorPrime",{"FunctionCall","Epsilon"}},
         };
 
@@ -49,6 +58,67 @@ class OracleCreator {
         "if","plz","thx",":","=","string","boolvalue","name","num","+","-","*","/","(",")","eof","Epsilon",",","\"","int32","string80","bool","%"
     };
 
+public:
+    struct Node {
+        const std::unordered_map<std::string, productionType> symbols = {
+            {"+", productionType::Operator}, {"-", productionType::Operator},
+            {"*", productionType::Operator}, {"/", productionType::Operator},
+            {"%", productionType::Operator}, {":", productionType::Operator},
+            {"=", productionType::Operator},
+            {"(", productionType::Delimiter}, {")", productionType::Delimiter},
+            {";", productionType::Delimiter}, {",", productionType::Delimiter},
+            {",", productionType::Delimiter}, {"{", productionType::Delimiter},
+            {"}", productionType::Delimiter}, {"\"", productionType::Delimiter},
+        };
+        std::string data;//token's string
+        std::string lexeme;
+        productionType pt;//enum for the type of production it is (terminal,nonterminal,operator,delimiter)
+        std::vector<std::string> beta; //parent reduces to '...'
+        bool isUnary=false;//isUnary flag for unary operators
+        std::vector<Node*> children;//token's children
+
+
+        [[nodiscard]]
+        productionType classify() const {
+            if (data.empty()) throw std::runtime_error("empty symbol");
+
+            if (std::isupper((unsigned char)data[0])) return productionType::NonTerminal;
+            if (const auto it = symbols.find(data); it != symbols.end()) return it->second;
+            if (std::all_of(data.begin(), data.end(), [](unsigned char c) {
+                    return std::islower(c) || std::isdigit(c) || c == '_';
+                }))
+                return productionType::Terminal;
+            throw std::runtime_error("unknown symbol: " + data);
+        }
+
+        [[nodiscard]]
+        bool detectUnary() const {
+            // operator at the front of a 2-symbol rule: Factor -> - Factor
+            return pt == productionType::Operator && beta.size() == 2 && beta[0] == data && beta[0]!="=";
+        }
+
+        Node(std::string token, std::vector<std::string> reduction):
+        data(std::move(token)),
+        pt(classify()),
+        beta(std::move(reduction)),
+        isUnary(detectUnary())
+        {
+            children.reserve(3); // most operations have 2 operands one operator
+        }
+
+        Node(std::string token, productionType pt):data(std::move(token)), pt(pt){}
+
+
+
+    };
+private:
+
+
+
+
+
+    static void freeTree(const Node* n);
+
     [[nodiscard]]
     parseSet generateFirst() const;
 
@@ -62,6 +132,8 @@ class OracleCreator {
 
     static std::unordered_set<std::string> firstOf(const std::vector<std::string>& beta,const parseSet &first);
 
+
+
     [[nodiscard]]
     std::string symbolOf(const Tokenizer::Token &t) const ;
 
@@ -69,8 +141,10 @@ public:
     OracleCreator()= default;
 
     [[nodiscard]]
-    bool parse(const std::vector<Tokenizer::Token>& tokens, const oracle &table) const ;
+    Node* parse(const std::vector<Tokenizer::Token>& tokens, const oracle &table) const ;
 
+
+    static void reduceTree(Node *root);
 
     oracle generateOracleTable();
 
