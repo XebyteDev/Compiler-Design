@@ -235,10 +235,6 @@ std::string OracleCreator::symbolOf(const Tokenizer::Token& t) const {
 
 void OracleCreator::freeTree(const Node *n) {
     if (!n) return;
-    for (Node* child : n->children){
-        std::cout<<child->data<<"\t";
-}
-    std::cout<<std::endl;
     for (Node* child : n->children)
         freeTree(child);
     delete n;

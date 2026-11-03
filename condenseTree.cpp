@@ -17,29 +17,30 @@
 
     // Condenses n's subtree. Returns what replaces n in its parent (nullptr = remove n).
     OracleCreator::Node* CondenseTree::condense(Node* n, Remembered& mem) {
-        Node* pending = nullptr;  // the "mark": operator in n still waiting for its right operand
+        Node* pending = nullptr;
 
         for (size_t i = 0; i < n->children.size(); ++i) {
             Node* c = n->children[i];
             if (!c) continue;  // hole left by takeOperand
 
             switch (c->pt) {
-            case productionType::Delimiter:          // ( ) ; are structure only, drop them
+            case productionType::Delimiter:
                 delete c;
                 n->children[i] = nullptr;
                 break;
 
-            case productionType::Terminal:           // operand: remember it, never pair it yet
+            case productionType::Terminal:
                 mem = {n, c};
                 break;
 
             case productionType::Operator:
-                if (!c->isUnary) {                    // binary: grab the left operand right away
+                if (!c->isUnary) {
                     Node* left = takeOperand(mem);
                     if (!left) throw std::runtime_error("'" + c->lexeme + "' has no left operand");
                     c->children.push_back(left);
                 }
-                mem = {};  // its right operand must come after it, so forget anything older
+                mem = {};
+                    // its right operand must come after it, so forget anything older
                 if (pending) throw std::runtime_error("two unmatched operators under " + n->data);
                 pending = c;                          // mark n
                 break;
@@ -67,10 +68,10 @@
         auto& kids = n->children;
         kids.erase(std::remove(kids.begin(), kids.end(), nullptr), kids.end());
 
-        if (kids.empty()) { delete n; return nullptr; }          // epsilon or fully drained
-        if (kids.size() == 1) {                                   // single-child nonterminal: splice out
+        if (kids.empty()) { delete n; return nullptr; }
+        if (kids.size() == 1) {
             Node* only = kids[0];
-            kids.clear();  // so a future ~Node() that deletes children can't free it
+            kids.clear();
             delete n;
             return only;   // caller re-remembers it if it's an operand, so mem never dangles
         }

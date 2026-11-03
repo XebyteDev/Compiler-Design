@@ -33,8 +33,11 @@ int main() {
             auto tokens = t.tokenize(line);
         std::cout<<line<<std::endl;
         if (!tokens.empty()) {
+            //this tree went through its first reduction steps and is functionally ready to be used as a IR
             auto root =oc.parse(tokens,oracle);
-            //the print function was made by claude because I hate interfaces
+            //the print function was made by prompting claude because I hate interfaces
+            //
+            //"prompt: current oracleCreator.cpp and oracleCreator.hpp and "can you create a formatted way to read the tree"
             printTree(root);
         }
        }while (input.good());
