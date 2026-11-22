@@ -30,16 +30,26 @@ private:
     const std::map<std::string,std::vector<std::string>> productions
         {
             {"Goal",{"Line"}},
-            {"Line",{"name LinePrime","if ( Expr ) plz thx"}},
+            {"Line",{"name LinePrime","fun FunctionDecl","if BoolCondPlz","plz"," thx ThanksMore"}},
+            {"FunctionDecl", {"name FunctionMore"}},
+            {"FunctionMore", {"( Params ) FunctionStuff"}},
+            {"FunctionStuff", {": Type plz"}},
+            {"Params",{"name DeclareParam","Epsilon"}},
+            {"DeclareParam",{": Type ParamsPrime"}},
+            {"ParamsPrime",{", name DeclareParam","Epsilon"}},
             {"LinePrime",{"DeclareVar ","AssignVar","FunctionCall"}},
             {"DeclareVar",{": Type AssignVar"}},
             {"AssignVar",{"= Expr"}},
             {"FunctionCall",{"( Args )"}},
+            {"ThanksMore", {"elif BoolCondPlz","else plz","Epsilon"}},
+            {"BoolCondPlz",{"( Expr ) Plz"}},
             {"Args",{"Expr ArgsPrime","Epsilon"}},
             {"ArgsPrime",{", Expr ArgsPrime","Epsilon"}},
             {"Type",{"int32","string80","bool"}},
-            {"Expr",{"Term ExprPrime","Epsilon"}},
-            {"ExprPrime",{"+ Term ExprPrime","- Term ExprPrime","Epsilon"}},
+            {"Expr",{"MathExpr BoolOpPrime"}},
+            {"BoolOpPrime",{"== MathExpr BoolOpPrime", "!= MathExpr BoolOpPrime","<= MathExpr BoolOpPrime", ">= MathExpr BoolOpPrime","> MathExpr BoolOpPrime","< MathExpr BoolOpPrime", "Epsilon"}},
+            {"MathExpr",{"Term ExprPrime","Epsilon"}},
+            {"MathExprPrime",{"+ Term ExprPrime","- Term ExprPrime","Epsilon"}},
             {"Term",{"Factor TermPrime"}},
             {"TermPrime",{"* Factor TermPrime","/ Factor TermPrime","% Factor TermPrime","Epsilon"}},
             {"Factor",{"name FactorPrime","\" string \"","num","name","boolvalue","- Factor","+ Factor","( Expr )",}},
@@ -55,7 +65,12 @@ private:
     }();
 
     const std::unordered_set<std::string> terminals{
-        "if","plz","thx",":","=","string","boolvalue","name","num","+","-","*","/","(",")","eof","Epsilon",",","\"","int32","string80","bool","%"
+        "if","plz","thx",":","=",
+        "string","boolvalue","name","num",
+        "+","-","*","/","(",")",
+        "eof","Epsilon",",","\"","int32",
+        "string80","bool","%","==","!=",
+        "<=",">=",">","<"
     };
 
 public:
@@ -67,8 +82,8 @@ public:
             {"=", productionType::Operator},
             {"(", productionType::Delimiter}, {")", productionType::Delimiter},
             {";", productionType::Delimiter}, {",", productionType::Delimiter},
-            {",", productionType::Delimiter}, {"{", productionType::Delimiter},
-            {"}", productionType::Delimiter}, {"\"", productionType::Delimiter},
+            {",", productionType::Delimiter}, {"plz", productionType::Delimiter},
+            {"thx", productionType::Delimiter}, {"\"", productionType::Delimiter},
         };
         std::string data;//token's string
         std::string lexeme;
