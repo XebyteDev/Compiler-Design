@@ -13,4 +13,8 @@ add_executable(complier_design main.cpp
         printer.hpp
         condenseTree.hpp
         condenseTree.cpp
+        scopeTracker.cpp
+        scopeTracker.hpp
+        deadCodeElim.cpp
+        deadCodeElim.hpp
 )

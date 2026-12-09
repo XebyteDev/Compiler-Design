@@ -3,6 +3,7 @@
 //
 #pragma once
 #include <string>
+#include <vector>
 #include <unordered_set>
 #include <utility>
 
@@ -31,11 +32,10 @@ public:
 private:
     const std::unordered_set<char> delimiters={'+','-',' ',':','*','/',';','(',')','"',',','='};
 
-    size_t computeOffset(const std::string& input, size_t* offset);
+    ssize_t computeOffset(const std::string& input, ssize_t* offset);
 
 
     public:
-        Tokenizer() = default;
+    Tokenizer() = default;
     std::vector<Token> tokenize(const std::string& input);
-
 };

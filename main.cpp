@@ -3,12 +3,15 @@
 #include <iostream>
 #include <fstream>
 #include "printer.hpp"
-
+#include "deadCodeElim.hpp"
 int main() {
     Tokenizer t;
     OracleCreator oc;
-    std::ifstream input("../tests/inputs.txt");
-    auto oracle=oc.generateOracleTable();
+    DeadCodeElim dc;
+    std::ifstream input("../tests/example.txt");
+    std::vector<Node*> lines;
+    auto oracle= oc.generateOracleTable();
+
     if (!input.is_open()) throw std::runtime_error("Could not open file");
         char ch;
         std::string line;
@@ -22,6 +25,16 @@ int main() {
                 }
                 if (!isComment){
                     line+=ch;
+                    //check the last 3 letters and compare it to plz or thx
+
+                    if (line.length()>=3) {
+                        auto scopeCheck= line.substr(line.length()-3, 3);
+                        if (scopeCheck=="plz" || scopeCheck=="thx") {
+                            break;
+                        }
+                    }
+
+
                 }
             }
             while (isComment && input.get(ch)) {
@@ -34,13 +47,37 @@ int main() {
         std::cout<<line<<std::endl;
         if (!tokens.empty()) {
             //this tree went through its first reduction steps and is functionally ready to be used as a IR
-            auto root =oc.parse(tokens,oracle);
+            auto root = oc.parse(tokens,oracle);
+            root=root->children.at(0);
             //the print function was made by prompting claude because I hate interfaces
-            //
-            //"prompt: current oracleCreator.cpp and oracleCreator.hpp and "can you create a formatted way to read the tree"
             printTree(root);
+
+            lines.push_back(root);
+
         }
-       }while (input.good());
+    }while (input.good());
+
+    for (int i =0; i<lines.size(); i++) {
+        const auto& line = lines.at(i);
+
+
+        if (line->children.empty()) {
+            continue;
+        }
+            //declareVar
+            if (line->children[0]->lexeme == ":") {
+                dc.updateIdenTable(line);
+            }
+        //assignVar
+        if (line->lexeme == "=") {
+            dc.updateSSA(line,i);
+        }
+
+        printTree(line);
+        std::cout.flush();
+
+    }
+
 
 
 

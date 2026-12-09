@@ -11,7 +11,7 @@
 
 
 // returns the start of the substring and offset is also changed
-size_t Tokenizer::computeOffset(const std::string &input, size_t* start) {
+ssize_t Tokenizer::computeOffset(const std::string &input, ssize_t* start) {
     //TODO: operators get removed implicitly and whitespaces can be added anywhere
     while ((*start)<input.length() && input.at(*start) == ' ') {
         (*start)++;
@@ -20,7 +20,7 @@ size_t Tokenizer::computeOffset(const std::string &input, size_t* start) {
     if (delimiters.contains(input.at(offset))) {
         return offset + 1;
     }
-    while (offset < input.length()&&!delimiters.contains(input.at(offset))) {
+    while (offset < input.length() && !delimiters.contains(input.at(offset))) {
         offset++;
     }
 
@@ -29,13 +29,13 @@ size_t Tokenizer::computeOffset(const std::string &input, size_t* start) {
 
 
 std::vector<Tokenizer::Token> Tokenizer::tokenize(const std::string& input) {
-    //maybe optimize allocations on string copies later??
+    //TODO: fix plz to work as a delimiter; thx should only activate if there is no else after it 
     if (input.empty()) {
         return {};
     }
     std::vector<Token> tokens;
-    size_t start=0;
-    size_t* computeStart=&start;
+    ssize_t start=0;
+    ssize_t* computeStart=&start;
     do {
 
         try {

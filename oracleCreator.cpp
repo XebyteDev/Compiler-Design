@@ -17,7 +17,7 @@ OracleCreator::oracle OracleCreator::generateOracleTable() {
     for (const auto& A: nonTerminals | std::views::keys ) {
         int index=0;
             auto firstPlusSet=firstPlus.at(A);
-            for (size_t i=0; i< firstPlusSet.size(); ++i) {
+            for (ssize_t i=0; i< firstPlusSet.size(); ++i) {
                 for (const auto& w: firstPlusSet.at(i) ) {
                     if (w=="Epsilon") {
                         continue;
@@ -83,10 +83,10 @@ std::unordered_map<std::string, std::unordered_set<std::string>> OracleCreator::
                 auto k=beta.size();
                 auto trailer=follow[A];
 
-                for (size_t i=k; i-- > 0; ) {
+                for (ssize_t i=k; i-- > 0; ) {
                     if (nonTerminals.contains(beta.at(i))) {
                         auto& target = follow.at(beta.at(i));
-                        size_t sizeBefore = target.size();
+                        ssize_t sizeBefore = target.size();
                         target.insert(trailer.begin(), trailer.end());
                         if (target.size()!=sizeBefore) {setChanged=true;}
 
@@ -165,7 +165,7 @@ std::unordered_set<std::string> OracleCreator::firstOf(const std::vector<std::st
     auto rhs=first.at(beta.at(0));
     rhs.erase("Epsilon");
 
-    size_t i=0;
+    ssize_t i=0;
     while (i<k-1 && first.at(beta.at(i)).contains("Epsilon")) {
         for (const auto& s: first.at(beta.at(i+1))) {
             if (s!= "Epsilon") {
@@ -188,7 +188,7 @@ OracleCreator::Node* OracleCreator::parse(const std::vector<Tokenizer::Token>& t
     std::stack<Node*> stack;
     stack.push(root);
 
-    size_t i = 0;
+    ssize_t i = 0;
     auto word = tokens.at(i);
     auto sym = symbolOf(word);
 
