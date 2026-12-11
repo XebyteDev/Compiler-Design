@@ -151,23 +151,8 @@ std::vector<std::string> CodeGen::jump(const std::string& name) {
     return {indent + "jmp " + name};
 }
 
-std::vector<std::string> CodeGen::mergeSlot(const std::string& merged, const std::string& initFrom,
-                                            const MetaData& data) {
-    std::vector<std::string> out;
-    if (initFrom.empty()) {
-        out.push_back(indent + "; " + merged + " = value after the if chain (every branch sets it)");
-        out.push_back(allocMarker);
-    } else {
-        out.push_back(indent + "; " + merged + " = value after the if chain, " + initFrom + " unless a branch changes it");
-        out.push_back(load(initFrom, data));
-        out.push_back(allocMarker);
-        out.push_back(store(merged, data));
-    }
-    return out;
-}
-
 std::vector<std::string> CodeGen::copy(const std::string& dst, const std::string& src, const MetaData& data) {
-    return {indent + "; " + dst + " = " + src, load(src, data), store(dst, data)};
+    return {indent + "; " + dst + " = " + src, syncMarker, load(src, data), store(dst, data)};
 }
 
 

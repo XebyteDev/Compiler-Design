@@ -17,7 +17,7 @@ main:
 
     ; var1_0 = 2
     mov eax, 2
-    sub rsp, 4
+    lea rsp, [rbp-4]            ; make room for var1_0 (int32, 4 bytes)
     mov dword [rbp-4], eax
 
     ; print(var1_0)
@@ -25,9 +25,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-16]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-4]
 
     ; var2_0 = var1_0 + var1_0
     mov eax, dword [rbp-4]
@@ -37,7 +37,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-8]            ; make room for var2_0 (int32, 4 bytes)
     mov dword [rbp-8], eax
 
     ; print(var2_0)
@@ -45,9 +45,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-16]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-8]
 
     ; var3_0 = var1_0 * var2_0
     mov eax, dword [rbp-8]
@@ -57,7 +57,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     imul eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-12]            ; make room for var3_0 (int32, 4 bytes)
     mov dword [rbp-12], eax
 
     ; print(var3_0)
@@ -65,9 +65,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-16]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-12]
 
     ; var4_0 = var3_0 - var2_0
     mov eax, dword [rbp-8]
@@ -77,7 +77,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-16]            ; make room for var4_0 (int32, 4 bytes)
     mov dword [rbp-16], eax
 
     ; print(var4_0)
@@ -85,7 +85,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-16]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-16]
 
     ; var5_0 = var4_0 / var3_0
     mov eax, dword [rbp-12]
@@ -96,7 +98,7 @@ main:
     add rsp, 4
     cdq
     idiv ecx
-    sub rsp, 4
+    lea rsp, [rbp-20]            ; make room for var5_0 (int32, 4 bytes)
     mov dword [rbp-20], eax
 
     ; print(var5_0)
@@ -104,9 +106,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-32]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-20]
 
     ; var6_0 = var1_0 + (var2_0 * var3_0)
     mov eax, dword [rbp-12]
@@ -122,7 +124,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-24]            ; make room for var6_0 (int32, 4 bytes)
     mov dword [rbp-24], eax
 
     ; print(var6_0)
@@ -130,9 +132,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-32]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-24]
 
     ; var7_0 = var4_0 - var1_0
     mov eax, dword [rbp-4]
@@ -142,7 +144,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-28]            ; make room for var7_0 (int32, 4 bytes)
     mov dword [rbp-28], eax
 
     ; print(var7_0)
@@ -150,9 +152,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-32]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-28]
 
     ; var8_0 = 3 * 4
     mov eax, 4
@@ -162,7 +164,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     imul eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-32]            ; make room for var8_0 (int32, 4 bytes)
     mov dword [rbp-32], eax
 
     ; print(var8_0)
@@ -170,7 +172,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-32]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-32]
 
     ; var9_0 = 12 / 6
     mov eax, 6
@@ -181,7 +185,7 @@ main:
     add rsp, 4
     cdq
     idiv ecx
-    sub rsp, 4
+    lea rsp, [rbp-36]            ; make room for var9_0 (int32, 4 bytes)
     mov dword [rbp-36], eax
 
     ; print(var9_0)
@@ -189,9 +193,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-48]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-36]
 
     ; var9_1 = 12 / 6
     mov eax, 6
@@ -202,7 +206,7 @@ main:
     add rsp, 4
     cdq
     idiv ecx
-    sub rsp, 4
+    lea rsp, [rbp-40]            ; make room for var9_1 (int32, 4 bytes)
     mov dword [rbp-40], eax
 
     ; print(var9_1)
@@ -210,9 +214,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-48]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-40]
 
     ; var9_2 = 5 + (4 * 3)
     mov eax, 3
@@ -228,7 +232,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-44]            ; make room for var9_2 (int32, 4 bytes)
     mov dword [rbp-44], eax
 
     ; print(var9_2)
@@ -236,9 +240,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-48]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-44]
 
     ; var12_0 = 12 + (34 * 45)
     mov eax, 45
@@ -254,7 +258,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-48]            ; make room for var12_0 (int32, 4 bytes)
     mov dword [rbp-48], eax
 
     ; print(var12_0)
@@ -262,7 +266,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-48]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-48]
 
     ; var13_0 = 6 / 5
     mov eax, 5
@@ -273,7 +279,7 @@ main:
     add rsp, 4
     cdq
     idiv ecx
-    sub rsp, 4
+    lea rsp, [rbp-52]            ; make room for var13_0 (int32, 4 bytes)
     mov dword [rbp-52], eax
 
     ; print(var13_0)
@@ -281,9 +287,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-64]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-52]
 
     ; var14_0 = (2 * 2) + (5 * 5)
     mov eax, 5
@@ -305,7 +311,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-56]            ; make room for var14_0 (int32, 4 bytes)
     mov dword [rbp-56], eax
 
     ; print(var14_0)
@@ -313,13 +319,13 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-64]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-56]
 
     ; var15_0 = 42
     mov eax, 42
-    sub rsp, 4
+    lea rsp, [rbp-60]            ; make room for var15_0 (int32, 4 bytes)
     mov dword [rbp-60], eax
 
     ; print(var15_0)
@@ -327,13 +333,13 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-64]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-60]
 
     ; var16_0 = 42
     mov eax, 42
-    sub rsp, 4
+    lea rsp, [rbp-64]            ; make room for var16_0 (int32, 4 bytes)
     mov dword [rbp-64], eax
 
     ; print(var16_0)
@@ -341,11 +347,13 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-64]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-64]
 
     ; var17_0 = 42
     mov eax, 42
-    sub rsp, 4
+    lea rsp, [rbp-68]            ; make room for var17_0 (int32, 4 bytes)
     mov dword [rbp-68], eax
 
     ; print(var17_0)
@@ -353,13 +361,13 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-80]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-68]
 
     ; var18_0 = 42
     mov eax, 42
-    sub rsp, 4
+    lea rsp, [rbp-72]            ; make room for var18_0 (int32, 4 bytes)
     mov dword [rbp-72], eax
 
     ; print(var18_0)
@@ -367,13 +375,13 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-80]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-72]
 
     ; var19_0 = var1_0
     mov eax, dword [rbp-4]
-    sub rsp, 4
+    lea rsp, [rbp-76]            ; make room for var19_0 (int32, 4 bytes)
     mov dword [rbp-76], eax
 
     ; print(var19_0)
@@ -381,9 +389,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-80]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-76]
 
     ; var20_0 = var1_0 + var19_0
     mov eax, dword [rbp-76]
@@ -393,7 +401,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-80]            ; make room for var20_0 (int32, 4 bytes)
     mov dword [rbp-80], eax
 
     ; print(var20_0)
@@ -401,7 +409,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-80]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-80]
 
     ; var21_0 = var1_0 + var2_0
     mov eax, dword [rbp-8]
@@ -411,7 +421,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-84]            ; make room for var21_0 (int32, 4 bytes)
     mov dword [rbp-84], eax
 
     ; print(var21_0)
@@ -419,9 +429,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-96]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-84]
 
     ; var22_0 = var9_2 * var13_0
     mov eax, dword [rbp-52]
@@ -431,7 +441,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     imul eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-88]            ; make room for var22_0 (int32, 4 bytes)
     mov dword [rbp-88], eax
 
     ; print(var22_0)
@@ -439,9 +449,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-96]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-88]
 
     ; var23_0 = var1_0 + (var2_0 * var3_0)
     mov eax, dword [rbp-12]
@@ -457,7 +467,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-92]            ; make room for var23_0 (int32, 4 bytes)
     mov dword [rbp-92], eax
 
     ; print(var23_0)
@@ -465,9 +475,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-96]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-92]
 
     ; var24_0 = var19_0 - var20_0
     mov eax, dword [rbp-80]
@@ -477,7 +487,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-96]            ; make room for var24_0 (int32, 4 bytes)
     mov dword [rbp-96], eax
 
     ; print(var24_0)
@@ -485,7 +495,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-96]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-96]
 
     ; var25_0 = 1234 * 5678
     mov eax, 5678
@@ -495,7 +507,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     imul eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-100]            ; make room for var25_0 (int32, 4 bytes)
     mov dword [rbp-100], eax
 
     ; print(var25_0)
@@ -503,9 +515,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-112]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-100]
 
     ; var26_0 = 100000 / var13_0
     mov eax, dword [rbp-52]
@@ -516,7 +528,7 @@ main:
     add rsp, 4
     cdq
     idiv ecx
-    sub rsp, 4
+    lea rsp, [rbp-104]            ; make room for var26_0 (int32, 4 bytes)
     mov dword [rbp-104], eax
 
     ; print(var26_0)
@@ -524,9 +536,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-112]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-104]
 
     ; var27_0 = (12 - 8) - 3
     mov eax, 3
@@ -542,7 +554,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-108]            ; make room for var27_0 (int32, 4 bytes)
     mov dword [rbp-108], eax
 
     ; print(var27_0)
@@ -550,9 +562,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-112]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-108]
 
     ; var28_0 = 5 * (8 / 4)
     mov eax, 4
@@ -569,7 +581,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     imul eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-112]            ; make room for var28_0 (int32, 4 bytes)
     mov dword [rbp-112], eax
 
     ; print(var28_0)
@@ -577,7 +589,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-112]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-112]
 
     ; var29_0 = (1 + 2) * 3
     mov eax, 3
@@ -593,7 +607,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     imul eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-116]            ; make room for var29_0 (int32, 4 bytes)
     mov dword [rbp-116], eax
 
     ; print(var29_0)
@@ -601,9 +615,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-128]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-116]
 
     ; var30_0 = (var1_0 / var2_0) + (var3_0 * var4_0)
     mov eax, dword [rbp-16]
@@ -626,7 +640,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-120]            ; make room for var30_0 (int32, 4 bytes)
     mov dword [rbp-120], eax
 
     ; print(var30_0)
@@ -634,33 +648,33 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-128]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-120]
 
     ; a_0 = 1
     mov eax, 1
-    sub rsp, 4
+    lea rsp, [rbp-124]            ; make room for a_0 (int32, 4 bytes)
     mov dword [rbp-124], eax
 
     ; a__0 = 2
     mov eax, 2
-    sub rsp, 4
+    lea rsp, [rbp-128]            ; make room for a__0 (int32, 4 bytes)
     mov dword [rbp-128], eax
 
     ; v_____2_0 = 2
     mov eax, 2
-    sub rsp, 4
+    lea rsp, [rbp-132]            ; make room for v_____2_0 (int32, 4 bytes)
     mov dword [rbp-132], eax
 
     ; v__3___0 = 3
     mov eax, 3
-    sub rsp, 4
+    lea rsp, [rbp-136]            ; make room for v__3___0 (int32, 4 bytes)
     mov dword [rbp-136], eax
 
     ; var31_0 = a__0
     mov eax, dword [rbp-128]
-    sub rsp, 4
+    lea rsp, [rbp-140]            ; make room for var31_0 (int32, 4 bytes)
     mov dword [rbp-140], eax
 
     ; print(var31_0)
@@ -668,13 +682,13 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-144]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-140]
 
     ; var32_0 = a__0
     mov eax, dword [rbp-128]
-    sub rsp, 4
+    lea rsp, [rbp-144]            ; make room for var32_0 (int32, 4 bytes)
     mov dword [rbp-144], eax
 
     ; print(var32_0)
@@ -682,7 +696,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-144]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-144]
 
     ; var33_0 = v_____2_0 + v__3___0
     mov eax, dword [rbp-136]
@@ -692,7 +708,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-148]            ; make room for var33_0 (int32, 4 bytes)
     mov dword [rbp-148], eax
 
     ; print(var33_0)
@@ -700,9 +716,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-160]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-148]
 
     ; var34_0 = 300 + var1_0
     mov eax, dword [rbp-4]
@@ -712,7 +728,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-152]            ; make room for var34_0 (int32, 4 bytes)
     mov dword [rbp-152], eax
 
     ; print(var34_0)
@@ -720,9 +736,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-160]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-152]
 
     ; var35_0 = (var33_0 - var2_0) + 18
     mov eax, 18
@@ -738,7 +754,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-156]            ; make room for var35_0 (int32, 4 bytes)
     mov dword [rbp-156], eax
 
     ; print(var35_0)
@@ -746,9 +762,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-160]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-156]
 
     ; var36_0 = ((((9 + (2 * (110 - (30 / 2)))) * 8) + 1000) / 2) + (((((3 * 3) * 3) * 3) + 1) / 2)
     mov eax, 2
@@ -833,7 +849,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-160]            ; make room for var36_0 (int32, 4 bytes)
     mov dword [rbp-160], eax
 
     ; print(var36_0)
@@ -841,7 +857,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-160]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-160]
 
     ; var37_0 = 2 + 3
     mov eax, 3
@@ -851,7 +869,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-164]            ; make room for var37_0 (int32, 4 bytes)
     mov dword [rbp-164], eax
 
     ; print(var37_0)
@@ -859,9 +877,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-176]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-164]
 
     ; var38_0 = var1_0 + var2_0
     mov eax, dword [rbp-8]
@@ -871,7 +889,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-168]            ; make room for var38_0 (int32, 4 bytes)
     mov dword [rbp-168], eax
 
     ; print(var38_0)
@@ -879,14 +897,14 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-176]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-168]
 
     ; var39_0 = -42
     mov eax, 42
     neg eax
-    sub rsp, 4
+    lea rsp, [rbp-172]            ; make room for var39_0 (int32, 4 bytes)
     mov dword [rbp-172], eax
 
     ; print(var39_0)
@@ -894,14 +912,14 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-176]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-172]
 
     ; var40_0 = -42
     mov eax, 42
     neg eax
-    sub rsp, 4
+    lea rsp, [rbp-176]            ; make room for var40_0 (int32, 4 bytes)
     mov dword [rbp-176], eax
 
     ; print(var40_0)
@@ -909,12 +927,14 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-176]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-176]
 
     ; var41_0 = -42
     mov eax, 42
     neg eax
-    sub rsp, 4
+    lea rsp, [rbp-180]            ; make room for var41_0 (int32, 4 bytes)
     mov dword [rbp-180], eax
 
     ; print(var41_0)
@@ -922,14 +942,14 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-192]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-180]
 
     ; var42_0 = -var1_0
     mov eax, dword [rbp-4]
     neg eax
-    sub rsp, 4
+    lea rsp, [rbp-184]            ; make room for var42_0 (int32, 4 bytes)
     mov dword [rbp-184], eax
 
     ; print(var42_0)
@@ -937,9 +957,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-192]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-184]
 
     ; var44_0 = 2 - 3
     mov eax, 3
@@ -949,7 +969,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-188]            ; make room for var44_0 (int32, 4 bytes)
     mov dword [rbp-188], eax
 
     ; print(var44_0)
@@ -957,9 +977,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-192]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-188]
 
     ; var45_0 = 2 - 3
     mov eax, 3
@@ -969,7 +989,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-192]            ; make room for var45_0 (int32, 4 bytes)
     mov dword [rbp-192], eax
 
     ; print(var45_0)
@@ -977,7 +997,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-192]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-192]
 
     ; var46_0 = 2 - -3
     mov eax, 3
@@ -988,7 +1010,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-196]            ; make room for var46_0 (int32, 4 bytes)
     mov dword [rbp-196], eax
 
     ; print(var46_0)
@@ -996,9 +1018,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-208]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-196]
 
     ; var47_0 = 2 - -3
     mov eax, 3
@@ -1009,7 +1031,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-200]            ; make room for var47_0 (int32, 4 bytes)
     mov dword [rbp-200], eax
 
     ; print(var47_0)
@@ -1017,9 +1039,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-208]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-200]
 
     ; var48_0 = -2 - 3
     mov eax, 3
@@ -1030,7 +1052,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-204]            ; make room for var48_0 (int32, 4 bytes)
     mov dword [rbp-204], eax
 
     ; print(var48_0)
@@ -1038,9 +1060,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-208]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-204]
 
     ; var49_0 = -2 - -3
     mov eax, 3
@@ -1052,7 +1074,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-208]            ; make room for var49_0 (int32, 4 bytes)
     mov dword [rbp-208], eax
 
     ; print(var49_0)
@@ -1060,7 +1082,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-208]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-208]
 
     ; var50_0 = -2 - -3
     mov eax, 3
@@ -1072,7 +1096,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-212]            ; make room for var50_0 (int32, 4 bytes)
     mov dword [rbp-212], eax
 
     ; print(var50_0)
@@ -1080,9 +1104,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-224]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-212]
 
     ; var51_0 = -2 - -3
     mov eax, 3
@@ -1094,7 +1118,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-216]            ; make room for var51_0 (int32, 4 bytes)
     mov dword [rbp-216], eax
 
     ; print(var51_0)
@@ -1102,9 +1126,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-224]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-216]
 
     ; var52_0 = -2 - -3
     mov eax, 3
@@ -1116,7 +1140,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-220]            ; make room for var52_0 (int32, 4 bytes)
     mov dword [rbp-220], eax
 
     ; print(var52_0)
@@ -1124,9 +1148,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-224]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-220]
 
     ; var53_0 = -2 - -3
     mov eax, 3
@@ -1138,7 +1162,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-224]            ; make room for var53_0 (int32, 4 bytes)
     mov dword [rbp-224], eax
 
     ; print(var53_0)
@@ -1146,7 +1170,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-224]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-224]
 
     ; var54_0 = -2 - -3
     mov eax, 3
@@ -1158,7 +1184,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-228]            ; make room for var54_0 (int32, 4 bytes)
     mov dword [rbp-228], eax
 
     ; print(var54_0)
@@ -1166,9 +1192,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-240]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-228]
 
     ; var55_0 = -2 - -3
     mov eax, 3
@@ -1180,7 +1206,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-232]            ; make room for var55_0 (int32, 4 bytes)
     mov dword [rbp-232], eax
 
     ; print(var55_0)
@@ -1188,9 +1214,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-240]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-232]
 
     ; var56_0 = -2 - (-3 - 4)
     mov eax, 4
@@ -1208,7 +1234,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-236]            ; make room for var56_0 (int32, 4 bytes)
     mov dword [rbp-236], eax
 
     ; print(var56_0)
@@ -1216,9 +1242,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-240]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-236]
 
     ; var57_0 = -2 - (-3 - 4)
     mov eax, 4
@@ -1236,7 +1262,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-240]            ; make room for var57_0 (int32, 4 bytes)
     mov dword [rbp-240], eax
 
     ; print(var57_0)
@@ -1244,7 +1270,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-240]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-240]
 
     ; var58_0 = -2 - (-3 - -4)
     mov eax, 4
@@ -1263,7 +1291,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-244]            ; make room for var58_0 (int32, 4 bytes)
     mov dword [rbp-244], eax
 
     ; print(var58_0)
@@ -1271,9 +1299,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-256]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-244]
 
     ; var59_0 = -2 - (-2 - (-2 - 2))
     mov eax, 2
@@ -1298,7 +1326,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-248]            ; make room for var59_0 (int32, 4 bytes)
     mov dword [rbp-248], eax
 
     ; print(var59_0)
@@ -1306,9 +1334,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-256]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-248]
 
     ; var60_0 = -2 - (-2 - (-2 - 2))
     mov eax, 2
@@ -1333,7 +1361,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-252]            ; make room for var60_0 (int32, 4 bytes)
     mov dword [rbp-252], eax
 
     ; print(var60_0)
@@ -1341,9 +1369,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-256]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-252]
 
     ; var61_0 = -11 - (-22 - (-33 - (-44 - (-55 - -66))))
     mov eax, 66
@@ -1383,7 +1411,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-256]            ; make room for var61_0 (int32, 4 bytes)
     mov dword [rbp-256], eax
 
     ; print(var61_0)
@@ -1391,7 +1419,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-256]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-256]
 
     ; var62_0 = 2 - -3
     mov eax, 3
@@ -1402,7 +1432,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-260]            ; make room for var62_0 (int32, 4 bytes)
     mov dword [rbp-260], eax
 
     ; print(var62_0)
@@ -1410,9 +1440,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-272]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-260]
 
     ; var63_0 = 2 + -3
     mov eax, 3
@@ -1423,7 +1453,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-264]            ; make room for var63_0 (int32, 4 bytes)
     mov dword [rbp-264], eax
 
     ; print(var63_0)
@@ -1431,9 +1461,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-272]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-264]
 
     ; var64_0 = 184 + -84
     mov eax, 84
@@ -1444,7 +1474,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-268]            ; make room for var64_0 (int32, 4 bytes)
     mov dword [rbp-268], eax
 
     ; print(var64_0)
@@ -1452,9 +1482,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-272]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-268]
 
     ; var65_0 = 2 - -a_0
     mov eax, dword [rbp-124]
@@ -1465,7 +1495,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-272]            ; make room for var65_0 (int32, 4 bytes)
     mov dword [rbp-272], eax
 
     ; print(var65_0)
@@ -1473,7 +1503,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-272]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-272]
 
     ; var66_0 = 2 + -a_0
     mov eax, dword [rbp-124]
@@ -1484,7 +1516,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-276]            ; make room for var66_0 (int32, 4 bytes)
     mov dword [rbp-276], eax
 
     ; print(var66_0)
@@ -1492,9 +1524,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-288]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-276]
 
     ; var67_0 = 2 + -4
     mov eax, 4
@@ -1505,7 +1537,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-280]            ; make room for var67_0 (int32, 4 bytes)
     mov dword [rbp-280], eax
 
     ; print(var67_0)
@@ -1513,9 +1545,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-288]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-280]
 
     ; var68_0 = 2 + -4
     mov eax, 4
@@ -1526,7 +1558,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-284]            ; make room for var68_0 (int32, 4 bytes)
     mov dword [rbp-284], eax
 
     ; print(var68_0)
@@ -1534,9 +1566,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-288]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-284]
 
     ; var69_0 = 2 + -4
     mov eax, 4
@@ -1547,7 +1579,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-288]            ; make room for var69_0 (int32, 4 bytes)
     mov dword [rbp-288], eax
 
     ; print(var69_0)
@@ -1555,7 +1587,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-288]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-288]
 
     ; var70_0 = ((4 * 3) / 2) + 1
     mov eax, 1
@@ -1578,7 +1612,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-292]            ; make room for var70_0 (int32, 4 bytes)
     mov dword [rbp-292], eax
 
     ; print(var70_0)
@@ -1586,28 +1620,28 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-304]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-292]
 
     ; four_0 = 4
     mov eax, 4
-    sub rsp, 4
+    lea rsp, [rbp-296]            ; make room for four_0 (int32, 4 bytes)
     mov dword [rbp-296], eax
 
     ; three_0 = 3
     mov eax, 3
-    sub rsp, 4
+    lea rsp, [rbp-300]            ; make room for three_0 (int32, 4 bytes)
     mov dword [rbp-300], eax
 
     ; two_0 = 2
     mov eax, 2
-    sub rsp, 4
+    lea rsp, [rbp-304]            ; make room for two_0 (int32, 4 bytes)
     mov dword [rbp-304], eax
 
     ; one_0 = 1
     mov eax, 1
-    sub rsp, 4
+    lea rsp, [rbp-308]            ; make room for one_0 (int32, 4 bytes)
     mov dword [rbp-308], eax
 
     ; var71_0 = ((four_0 * three_0) / two_0) + one_0
@@ -1631,7 +1665,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-312]            ; make room for var71_0 (int32, 4 bytes)
     mov dword [rbp-312], eax
 
     ; print(var71_0)
@@ -1639,9 +1673,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-320]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-312]
 
     ; var72_0 = ((4 * 3) / 2) + one_0
     mov eax, dword [rbp-308]
@@ -1664,7 +1698,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-316]            ; make room for var72_0 (int32, 4 bytes)
     mov dword [rbp-316], eax
 
     ; print(var72_0)
@@ -1672,9 +1706,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-320]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-316]
 
     ; var73_0 = ((2 + 3) * 4) + (7 + (8 / 2))
     mov eax, 2
@@ -1709,7 +1743,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-320]            ; make room for var73_0 (int32, 4 bytes)
     mov dword [rbp-320], eax
 
     ; print(var73_0)
@@ -1717,7 +1751,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-320]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-320]
 
     ; var74_0 = ((2 + 3) * 4) + (7 + (var1_0 / 2))
     mov eax, 2
@@ -1752,7 +1788,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-324]            ; make room for var74_0 (int32, 4 bytes)
     mov dword [rbp-324], eax
 
     ; print(var74_0)
@@ -1760,13 +1796,13 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-336]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-324]
 
     ; var75_0 = 1234
     mov eax, 1234
-    sub rsp, 4
+    lea rsp, [rbp-328]            ; make room for var75_0 (int32, 4 bytes)
     mov dword [rbp-328], eax
 
     ; print(var75_0)
@@ -1774,13 +1810,13 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-336]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-328]
 
     ; var76_0 = 314
     mov eax, 314
-    sub rsp, 4
+    lea rsp, [rbp-332]            ; make room for var76_0 (int32, 4 bytes)
     mov dword [rbp-332], eax
 
     ; print(var76_0)
@@ -1788,23 +1824,23 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-336]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-332]
 
     ; b_0 = 3
     mov eax, 3
-    sub rsp, 4
+    lea rsp, [rbp-336]            ; make room for b_0 (int32, 4 bytes)
     mov dword [rbp-336], eax
 
     ; c_0 = 4
     mov eax, 4
-    sub rsp, 4
+    lea rsp, [rbp-340]            ; make room for c_0 (int32, 4 bytes)
     mov dword [rbp-340], eax
 
     ; d_0 = 5
     mov eax, 5
-    sub rsp, 4
+    lea rsp, [rbp-344]            ; make room for d_0 (int32, 4 bytes)
     mov dword [rbp-344], eax
 
     ; var77_0 = (a_0 * b_0) + (-c_0 * d_0)
@@ -1828,7 +1864,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-348]            ; make room for var77_0 (int32, 4 bytes)
     mov dword [rbp-348], eax
 
     ; print(var77_0)
@@ -1836,13 +1872,13 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-352]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-348]
 
     ; temp_0 = 2
     mov eax, 2
-    sub rsp, 4
+    lea rsp, [rbp-352]            ; make room for temp_0 (int32, 4 bytes)
     mov dword [rbp-352], eax
 
     ; print(temp_0)
@@ -1850,7 +1886,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-352]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-352]
 
     ; var2_1 = temp_0 + temp_0
     mov eax, dword [rbp-352]
@@ -1860,7 +1898,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-356]            ; make room for var2_1 (int32, 4 bytes)
     mov dword [rbp-356], eax
 
     ; print(var2_1)
@@ -1868,9 +1906,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-368]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-356]
 
     ; var3_1 = temp_0 - temp_0
     mov eax, dword [rbp-352]
@@ -1880,7 +1918,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-360]            ; make room for var3_1 (int32, 4 bytes)
     mov dword [rbp-360], eax
 
     ; print(var3_1)
@@ -1888,9 +1926,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-368]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-360]
 
     ; var4_1 = temp_0 * temp_0
     mov eax, dword [rbp-352]
@@ -1900,7 +1938,7 @@ main:
     mov ecx, dword [rsp]
     add rsp, 4
     imul eax, ecx
-    sub rsp, 4
+    lea rsp, [rbp-364]            ; make room for var4_1 (int32, 4 bytes)
     mov dword [rbp-364], eax
 
     ; print(var4_1)
@@ -1908,9 +1946,9 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-368]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-364]
 
     ; var5_1 = temp_0 / temp_0
     mov eax, dword [rbp-352]
@@ -1921,7 +1959,7 @@ main:
     add rsp, 4
     cdq
     idiv ecx
-    sub rsp, 4
+    lea rsp, [rbp-368]            ; make room for var5_1 (int32, 4 bytes)
     mov dword [rbp-368], eax
 
     ; print(var5_1)
@@ -1929,125 +1967,124 @@ main:
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
+    lea rsp, [rbp-368]            ; 16-byte align rsp for the call
     call printf wrt ..plt
+    lea rsp, [rbp-368]
 
     ; a_1 = 1
     mov eax, 1
-    sub rsp, 4
-    mov dword [rbp-372], eax
+    lea rsp, [rbp-664]            ; make room for a_1 (int32, 4 bytes)
+    mov dword [rbp-664], eax
 
     ; a_2 = a_1 + 2
     mov eax, 2
     sub rsp, 4
     mov dword [rsp], eax
-    mov eax, dword [rbp-372]
+    mov eax, dword [rbp-664]
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
-    mov dword [rbp-376], eax
+    lea rsp, [rbp-676]            ; make room for a_2 (int32, 4 bytes)
+    mov dword [rbp-676], eax
 
     ; a_3 = a_2 - 2
     mov eax, 2
     sub rsp, 4
     mov dword [rsp], eax
-    mov eax, dword [rbp-376]
+    mov eax, dword [rbp-676]
     mov ecx, dword [rsp]
     add rsp, 4
     sub eax, ecx
-    sub rsp, 4
-    mov dword [rbp-380], eax
+    lea rsp, [rbp-680]            ; make room for a_3 (int32, 4 bytes)
+    mov dword [rbp-680], eax
 
     ; a_4 = a_3 * 2
     mov eax, 2
     sub rsp, 4
     mov dword [rsp], eax
-    mov eax, dword [rbp-380]
+    mov eax, dword [rbp-680]
     mov ecx, dword [rsp]
     add rsp, 4
     imul eax, ecx
-    sub rsp, 4
-    mov dword [rbp-384], eax
+    lea rsp, [rbp-684]            ; make room for a_4 (int32, 4 bytes)
+    mov dword [rbp-684], eax
 
     ; a_5 = a_4 / 2
     mov eax, 2
     sub rsp, 4
     mov dword [rsp], eax
-    mov eax, dword [rbp-384]
+    mov eax, dword [rbp-684]
     mov ecx, dword [rsp]
     add rsp, 4
     cdq
     idiv ecx
-    sub rsp, 4
-    mov dword [rbp-388], eax
+    lea rsp, [rbp-688]            ; make room for a_5 (int32, 4 bytes)
+    mov dword [rbp-688], eax
 
     ; a_6 = a_5 + a_5
-    mov eax, dword [rbp-388]
+    mov eax, dword [rbp-688]
     sub rsp, 4
     mov dword [rsp], eax
-    mov eax, dword [rbp-388]
+    mov eax, dword [rbp-688]
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
-    mov dword [rbp-392], eax
+    lea rsp, [rbp-692]            ; make room for a_6 (int32, 4 bytes)
+    mov dword [rbp-692], eax
 
     ; b_2 = a_6
-    mov eax, dword [rbp-392]
-    sub rsp, 4
-    mov dword [rbp-396], eax
+    mov eax, dword [rbp-692]
+    lea rsp, [rbp-696]            ; make room for b_2 (int32, 4 bytes)
+    mov dword [rbp-696], eax
 
     ; a_7 = b_2
-    mov eax, dword [rbp-396]
-    sub rsp, 4
-    mov dword [rbp-400], eax
+    mov eax, dword [rbp-696]
+    lea rsp, [rbp-700]            ; make room for a_7 (int32, 4 bytes)
+    mov dword [rbp-700], eax
 
     ; c_4 = b_2 + a_7
-    mov eax, dword [rbp-400]
+    mov eax, dword [rbp-700]
     sub rsp, 4
     mov dword [rsp], eax
-    mov eax, dword [rbp-396]
+    mov eax, dword [rbp-696]
     mov ecx, dword [rsp]
     add rsp, 4
     add eax, ecx
-    sub rsp, 4
-    mov dword [rbp-404], eax
+    lea rsp, [rbp-712]            ; make room for c_4 (int32, 4 bytes)
+    mov dword [rbp-712], eax
 
     ; print(a_7)
-    mov eax, dword [rbp-400]
+    mov eax, dword [rbp-700]
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-720]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-712]
 
     ; print(b_2)
-    mov eax, dword [rbp-396]
+    mov eax, dword [rbp-696]
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-720]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-712]
 
     ; print(c_4)
-    mov eax, dword [rbp-404]
+    mov eax, dword [rbp-712]
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-720]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
-
-    ; a_11 = value after the if chain (every branch sets it)
-    sub rsp, 4
+    lea rsp, [rbp-712]
 
     ; if (a_7 == b_2)
-    mov eax, dword [rbp-396]
+    mov eax, dword [rbp-696]
     sub rsp, 4
     mov dword [rsp], eax
-    mov eax, dword [rbp-400]
+    mov eax, dword [rbp-700]
     mov ecx, dword [rsp]
     add rsp, 4
     cmp eax, ecx
@@ -2058,22 +2095,23 @@ main:
 
     ; a_8 = 3
     mov eax, 3
-    sub rsp, 4
-    mov dword [rbp-412], eax
+    lea rsp, [rbp-716]            ; make room for a_8 (int32, 4 bytes)
+    mov dword [rbp-716], eax
 
     ; a_11 = a_8
-    mov eax, dword [rbp-412]
-    mov dword [rbp-408], eax
+    lea rsp, [rbp-728]
+    mov eax, dword [rbp-716]
+    mov dword [rbp-728], eax
 
     jmp .if0_end
 
 .if0_next1:
-    lea rsp, [rbp-412]
+    lea rsp, [rbp-716]
     ; elif (a_7 == c_4)
-    mov eax, dword [rbp-404]
+    mov eax, dword [rbp-712]
     sub rsp, 4
     mov dword [rsp], eax
-    mov eax, dword [rbp-400]
+    mov eax, dword [rbp-700]
     mov ecx, dword [rsp]
     add rsp, 4
     cmp eax, ecx
@@ -2084,64 +2122,68 @@ main:
 
     ; a_9 = 4
     mov eax, 4
-    sub rsp, 4
-    mov dword [rbp-416], eax
+    lea rsp, [rbp-720]            ; make room for a_9 (int32, 4 bytes)
+    mov dword [rbp-720], eax
 
     ; a_11 = a_9
-    mov eax, dword [rbp-416]
-    mov dword [rbp-408], eax
+    lea rsp, [rbp-728]
+    mov eax, dword [rbp-720]
+    mov dword [rbp-728], eax
 
     jmp .if0_end
 
 .if0_next2:
     ; else
-    lea rsp, [rbp-416]
+    lea rsp, [rbp-720]
 
     ; a_10 = 5
     mov eax, 5
-    sub rsp, 4
-    mov dword [rbp-420], eax
+    lea rsp, [rbp-724]            ; make room for a_10 (int32, 4 bytes)
+    mov dword [rbp-724], eax
 
     ; a_11 = a_10
-    mov eax, dword [rbp-420]
-    mov dword [rbp-408], eax
+    lea rsp, [rbp-728]
+    mov eax, dword [rbp-724]
+    mov dword [rbp-728], eax
 
     jmp .if0_end
 
 .if0_end:
-    lea rsp, [rbp-420]
+    lea rsp, [rbp-728]
+
+    ; a_11 = phi of a after the if chain, at [rbp-728] (each path through the chain sets it)
 
     ; print(a_11)
-    mov eax, dword [rbp-408]
+    mov eax, dword [rbp-728]
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 12                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-736]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 12
+    lea rsp, [rbp-728]
 
     ; var1_1 = 3
     mov eax, 3
-    sub rsp, 4
-    mov dword [rbp-424], eax
+    lea rsp, [rbp-732]            ; make room for var1_1 (int32, 4 bytes)
+    mov dword [rbp-732], eax
 
     ; print(var1_1)
-    mov eax, dword [rbp-424]
+    mov eax, dword [rbp-732]
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-736]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-732]
 
     ; print(var1_0)
     mov eax, dword [rbp-4]
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 8                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-736]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 8
+    lea rsp, [rbp-732]
 
     ; if (var1_0 == 3)
     mov eax, 3
@@ -2159,7 +2201,7 @@ main:
     jmp .if1_end
 
 .if1_next1:
-    lea rsp, [rbp-424]
+    lea rsp, [rbp-736]
     ; elif (var2_1 == 5)
     mov eax, 5
     sub rsp, 4
@@ -2176,35 +2218,26 @@ main:
     jmp .if1_end
 
 .if1_next2:
-    lea rsp, [rbp-424]
+    lea rsp, [rbp-748]
+
 .if1_end:
-    lea rsp, [rbp-424]
+    lea rsp, [rbp-748]
 
     ; b_3 = 0
     mov eax, 0
-    sub rsp, 4
-    mov dword [rbp-428], eax
+    lea rsp, [rbp-752]            ; make room for b_3 (int32, 4 bytes)
+    mov dword [rbp-752], eax
 
     ; a_12 = 2
     mov eax, 2
-    sub rsp, 4
-    mov dword [rbp-432], eax
-
-    ; b_6 = value after the if chain, b_3 unless a branch changes it
-    mov eax, dword [rbp-428]
-    sub rsp, 4
-    mov dword [rbp-436], eax
-
-    ; a_17 = value after the if chain, a_12 unless a branch changes it
-    mov eax, dword [rbp-432]
-    sub rsp, 4
-    mov dword [rbp-440], eax
+    lea rsp, [rbp-756]            ; make room for a_12 (int32, 4 bytes)
+    mov dword [rbp-756], eax
 
     ; if (a_12 < b_3)
-    mov eax, dword [rbp-428]
+    mov eax, dword [rbp-752]
     sub rsp, 4
     mov dword [rsp], eax
-    mov eax, dword [rbp-432]
+    mov eax, dword [rbp-756]
     mov ecx, dword [rsp]
     add rsp, 4
     cmp eax, ecx
@@ -2215,22 +2248,28 @@ main:
 
     ; a_13 = 3
     mov eax, 3
-    sub rsp, 4
-    mov dword [rbp-444], eax
+    lea rsp, [rbp-760]            ; make room for a_13 (int32, 4 bytes)
+    mov dword [rbp-760], eax
+
+    ; b_6 = b_3
+    lea rsp, [rbp-796]
+    mov eax, dword [rbp-752]
+    mov dword [rbp-788], eax
 
     ; a_17 = a_13
-    mov eax, dword [rbp-444]
-    mov dword [rbp-440], eax
+    lea rsp, [rbp-796]
+    mov eax, dword [rbp-760]
+    mov dword [rbp-792], eax
 
     jmp .if2_end
 
 .if2_next1:
-    lea rsp, [rbp-444]
+    lea rsp, [rbp-760]
     ; elif (a_12 > 2)
     mov eax, 2
     sub rsp, 4
     mov dword [rsp], eax
-    mov eax, dword [rbp-432]
+    mov eax, dword [rbp-756]
     mov ecx, dword [rsp]
     add rsp, 4
     cmp eax, ecx
@@ -2241,22 +2280,28 @@ main:
 
     ; b_4 = 5
     mov eax, 5
-    sub rsp, 4
-    mov dword [rbp-448], eax
+    lea rsp, [rbp-764]            ; make room for b_4 (int32, 4 bytes)
+    mov dword [rbp-764], eax
 
     ; b_6 = b_4
-    mov eax, dword [rbp-448]
-    mov dword [rbp-436], eax
+    lea rsp, [rbp-796]
+    mov eax, dword [rbp-764]
+    mov dword [rbp-788], eax
+
+    ; a_17 = a_12
+    lea rsp, [rbp-796]
+    mov eax, dword [rbp-756]
+    mov dword [rbp-792], eax
 
     jmp .if2_end
 
 .if2_next2:
-    lea rsp, [rbp-448]
+    lea rsp, [rbp-764]
     ; elif (a_12 < a_12)
-    mov eax, dword [rbp-432]
+    mov eax, dword [rbp-756]
     sub rsp, 4
     mov dword [rsp], eax
-    mov eax, dword [rbp-432]
+    mov eax, dword [rbp-756]
     mov ecx, dword [rsp]
     add rsp, 4
     cmp eax, ecx
@@ -2267,61 +2312,73 @@ main:
 
     ; a_14 = 0
     mov eax, 0
-    sub rsp, 4
-    mov dword [rbp-452], eax
+    lea rsp, [rbp-768]            ; make room for a_14 (int32, 4 bytes)
+    mov dword [rbp-768], eax
+
+    ; b_6 = b_3
+    lea rsp, [rbp-796]
+    mov eax, dword [rbp-752]
+    mov dword [rbp-788], eax
 
     ; a_17 = a_14
-    mov eax, dword [rbp-452]
-    mov dword [rbp-440], eax
+    lea rsp, [rbp-796]
+    mov eax, dword [rbp-768]
+    mov dword [rbp-792], eax
 
     jmp .if2_end
 
 .if2_next3:
     ; else
-    lea rsp, [rbp-452]
+    lea rsp, [rbp-768]
 
     ; a_16 = -2
     mov eax, 2
     neg eax
-    sub rsp, 4
-    mov dword [rbp-456], eax
+    lea rsp, [rbp-776]            ; make room for a_16 (int32, 4 bytes)
+    mov dword [rbp-776], eax
 
     ; b_5 = -1
     mov eax, 1
     neg eax
-    sub rsp, 4
-    mov dword [rbp-460], eax
+    lea rsp, [rbp-780]            ; make room for b_5 (int32, 4 bytes)
+    mov dword [rbp-780], eax
 
     ; b_6 = b_5
-    mov eax, dword [rbp-460]
-    mov dword [rbp-436], eax
+    lea rsp, [rbp-796]
+    mov eax, dword [rbp-780]
+    mov dword [rbp-788], eax
 
     ; a_17 = a_16
-    mov eax, dword [rbp-456]
-    mov dword [rbp-440], eax
+    lea rsp, [rbp-796]
+    mov eax, dword [rbp-776]
+    mov dword [rbp-792], eax
 
     jmp .if2_end
 
 .if2_end:
-    lea rsp, [rbp-460]
+    lea rsp, [rbp-796]
+
+    ; b_6 = phi of b after the if chain, at [rbp-788] (each path through the chain sets it)
+
+    ; a_17 = phi of a after the if chain, at [rbp-792] (each path through the chain sets it)
 
     ; print(a_17)
-    mov eax, dword [rbp-440]
+    mov eax, dword [rbp-792]
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-800]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-796]
 
     ; print(b_6)
-    mov eax, dword [rbp-436]
+    mov eax, dword [rbp-788]
     mov esi, eax
     lea rdi, [fmt_last]
     xor eax, eax
-    sub rsp, 4                 ; 16-byte align rsp for the call
+    lea rsp, [rbp-800]            ; 16-byte align rsp for the call
     call printf wrt ..plt
-    add rsp, 4
+    lea rsp, [rbp-796]
 
     xor eax, eax
     leave

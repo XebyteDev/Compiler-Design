@@ -61,9 +61,6 @@ class DeadCodeElim {
         int id;
         //every variable visible when the chain started, with its SSA version then
         std::vector<std::tuple<std::string, MetaData*, int>> before;
-        //where in `order` the merged values get their stack slots: before the first condition,
-        //so the slots exist (and sit above rsp) on every path through the chain
-        size_t startPos;
         //each finished branch: where in `order` it ends, and every variable's version there
         std::vector<std::pair<size_t, std::vector<int>>> branchEnds;
         int conditions = 0;   //if + elifs so far
@@ -72,6 +69,17 @@ class DeadCodeElim {
     };
     std::vector<IfChain> chains;   //nested chains, innermost last
     int nextChainId = 0;
+
+    //how far below rbp the stack reaches at this point of the program (every slot made so
+    //far, dead or not: slots are fixed before the sweep knows which values die)
+    size_t stackDepth = 0;
+    //SSA name -> its slot is [rbp-offset]
+    std::unordered_map<std::string, size_t> slotOffsets;
+    //turns CodeGen's [v_name] slots and marker lines into final assembly for one node,
+    //making the node's slot if it has one
+    std::vector<std::string> finalizeAsm(const std::string& name, const MetaData& data,
+                                         const std::vector<std::string>& lines);
+    size_t reserveSlot(const std::string& name, const MetaData& data);
 
     std::string chainLabel(const IfChain& chain, const std::string& what) const {
         return ".if" + std::to_string(chain.id) + "_" + what;
@@ -102,7 +110,7 @@ public:
     std::vector<std::string> order;
 
     //writes the asmOutput of every node still in the graph, in program order, as one NASM file;
-    //call after the sweep
+    //call after the sweep. Each node's asmOutput is already final when the node is made
     void writeAsm(const std::string& path) const;
 
     DeadCodeElim() {}

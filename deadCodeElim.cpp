@@ -66,7 +66,7 @@ void DeadCodeElim::updateSSA(const Node* root, int lineNum, ScopeTracker& st) {
         }
 
         //generate now, while names on the right still resolve to the versions this line reads
-        node.asmOutput = CodeGen::assign(ssa_iden, *data, expr, st);
+        node.asmOutput = finalizeAsm(ssa_iden, *data, CodeGen::assign(ssa_iden, *data, expr, st));
     }
     if (graph.emplace(ssa_iden, node).second) {   // .second is false if the name already existed
         order.push_back(ssa_iden);
@@ -124,7 +124,7 @@ void DeadCodeElim::lockDAG(Node* root, size_t lineNum, ScopeTracker& st) {
     //create dag node
     DagNode lock{root, "call_"+std::to_string(lineNum), MetaData{}};
     lock.immutable=true;
-    lock.asmOutput = CodeGen::call(root, st);
+    lock.asmOutput = finalizeAsm(lock.ssaIden, lock.metaData, CodeGen::call(root, st));
     //keep the call itself in the graph so it survives the sweep and is written out in order
     if (graph.emplace(lock.ssaIden, lock).second) {
         order.push_back(lock.ssaIden);
@@ -169,8 +169,10 @@ void DeadCodeElim::addCondition(Node* line, int lineNum, ScopeTracker& st, const
     Node* cond = line->children.at(1)->children.at(0);
     DagNode node{line, chainLabel(chain, "cond" + std::to_string(chain.conditions)).substr(1), MetaData{}};
     node.immutable = true;   //control flow always stays
-    node.asmOutput = CodeGen::condition(keyword, cond, st,
-                                        chainLabel(chain, "next" + std::to_string(chain.conditions)), labelBefore);
+    node.asmOutput = finalizeAsm(node.ssaIden, node.metaData,
+                                 CodeGen::condition(keyword, cond, st,
+                                                    chainLabel(chain, "next" + std::to_string(chain.conditions)),
+                                                    labelBefore));
     addNode(node);
     //whatever the condition reads has to be computed, whether or not the branch keeps anything
     lockFrom(findDependencies(cond, st));
@@ -180,7 +182,6 @@ void DeadCodeElim::addCondition(Node* line, int lineNum, ScopeTracker& st, const
 void DeadCodeElim::beginIf(Node* line, int lineNum, ScopeTracker& st) {
     IfChain chain;
     chain.id = nextChainId++;
-    chain.startPos = order.size();
     for (auto& [name, data] : st.visible()) {
         chain.before.emplace_back(name, data, data->current);
     }
@@ -211,8 +212,9 @@ bool DeadCodeElim::beginElse(int lineNum) {
     //the last condition jumps here when it is false
     DagNode node{nullptr, chainLabel(chain, "else").substr(1), MetaData{}};
     node.immutable = true;
-    node.asmOutput = CodeGen::label(chainLabel(chain, "next" + std::to_string(chain.conditions)));
-    node.asmOutput.insert(node.asmOutput.begin() + 1, "    ; else");
+    auto lines = CodeGen::label(chainLabel(chain, "next" + std::to_string(chain.conditions)));
+    lines.insert(lines.begin() + 1, "    ; else");
+    node.asmOutput = finalizeAsm(node.ssaIden, node.metaData, lines);
     addNode(node);
     return true;
 }
@@ -232,7 +234,7 @@ void DeadCodeElim::endBranch(int lineNum, ScopeTracker& st, bool chainContinues)
 
     DagNode jump{nullptr, chainLabel(chain, "done" + std::to_string(chain.branchEnds.size())).substr(1), MetaData{}};
     jump.immutable = true;
-    jump.asmOutput = CodeGen::jump(chainLabel(chain, "end"));
+    jump.asmOutput = finalizeAsm(jump.ssaIden, jump.metaData, CodeGen::jump(chainLabel(chain, "end")));
     addNode(jump);
 
     //only one branch runs, so the next one starts from the values before the chain again
@@ -249,64 +251,132 @@ void DeadCodeElim::finishChain(int lineNum, ScopeTracker& st) {
     IfChain chain = std::move(chains.back());
     chains.pop_back();
 
-    DagNode end{nullptr, chainLabel(chain, "end").substr(1), MetaData{}};
-    end.immutable = true;
-    if (!chain.hasElse) {
-        //no else: the last condition failing just skips to the end
-        end.asmOutput = CodeGen::label(chainLabel(chain, "next" + std::to_string(chain.conditions)));
-    }
-    for (const auto& line : CodeGen::label(chainLabel(chain, "end"))) end.asmOutput.push_back(line);
-    addNode(end);
-
-    // phi: every variable some branch changed gets one new version after the chain. It has its
-    // own slot (made before the first condition), starting as the old value if any path keeps
-    // that, and each branch that changed the variable copies its last version in before leaving.
-    struct Insert { size_t pos; size_t index; std::string name; };
-    std::vector<Insert> inserts;
+    // phi: every variable some branch changed gets one new version after the chain, with its own
+    // slot. The slot is made now, below everything the chain made, and every path through the
+    // chain copies its own version of the variable in before reaching the end: each branch just
+    // before its jump, and (with no else) the path where every condition was false.
+    struct Merge { std::string name; MetaData* data; std::string oldName; DagNode slot; };
+    std::vector<Merge> merges;
+    std::vector<std::vector<std::string>> fromPerBranch(chain.branchEnds.size());
 
     for (size_t v = 0; v < chain.before.size(); ++v) {
         auto& [name, data, before] = chain.before[v];
 
         bool changed = false;
-        bool keepsOld = !chain.hasElse;   //with no else, failing every condition keeps the old value
         for (auto& [pos, versions] : chain.branchEnds) {
-            if (versions[v] == before) keepsOld = true;
-            else changed = true;
+            if (versions[v] != before) changed = true;
         }
         if (!changed) continue;
 
         auto suffix = st.generateSuffix(name);
         auto merged = name + "_" + std::to_string(suffix);
-        auto oldName = name + "_" + std::to_string(before);
+        auto at = reserveSlot(merged, *data);
 
         DagNode slot{nullptr, merged, *data};
-        for (auto& [pos, versions] : chain.branchEnds) {
-            if (versions[v] == before) continue;
-            auto from = name + "_" + std::to_string(versions[v]);
-            DagNode copy{nullptr, merged + "<-" + from, MetaData{}};
-            copy.asmOutput = CodeGen::copy(merged, from, *data);
-            copy.dependencies = {from};
-            //the copy is only needed if the merged value is: locking the merged value locks this
-            slot.dependencies.push_back(copy.ssaIden);
-            graph.emplace(copy.ssaIden, copy);
-            inserts.push_back({pos, inserts.size(), copy.ssaIden});
+        slot.asmOutput = {"    ; " + merged + " = phi of " + name + " after the if chain, at [rbp-"
+                          + std::to_string(at) + "] (each path through the chain sets it)"};
+        merges.push_back({name, data, name + "_" + std::to_string(before), slot});
+        for (size_t b = 0; b < chain.branchEnds.size(); ++b) {
+            fromPerBranch[b].push_back(name + "_" + std::to_string(chain.branchEnds[b].second[v]));
         }
-        if (keepsOld) slot.dependencies.push_back(oldName);
-        slot.asmOutput = CodeGen::mergeSlot(merged, keepsOld ? oldName : "", *data);
-        graph.emplace(merged, slot);
-        inserts.push_back({chain.startPos, inserts.size(), merged});
 
         SSATable.emplace(merged, new int[2]{lineNum, lineNum});
         data->current = suffix;
     }
 
-    //insert back to front, so the positions recorded earlier are still right when used
+    //one copy node per merged variable per path; it is only kept if the merged value is,
+    //since locking the merged value locks its copies (and through them, what they copy)
+    auto makeCopy = [&](Merge& merge, const std::string& from, const std::string& path) {
+        DagNode copy{nullptr, merge.slot.ssaIden + "<-" + from + "@" + path, MetaData{}};
+        copy.asmOutput = finalizeAsm(copy.ssaIden, copy.metaData, CodeGen::copy(merge.slot.ssaIden, from, *merge.data));
+        copy.dependencies = {from};
+        merge.slot.dependencies.push_back(copy.ssaIden);
+        return copy;
+    };
+
+    struct Insert { size_t pos; size_t index; std::string name; };
+    std::vector<Insert> inserts;
+    for (size_t b = 0; b < chain.branchEnds.size(); ++b) {
+        for (size_t m = 0; m < merges.size(); ++m) {
+            auto copy = makeCopy(merges[m], fromPerBranch[b][m], "branch" + std::to_string(b + 1));
+            graph.emplace(copy.ssaIden, copy);
+            inserts.push_back({chain.branchEnds[b].first, inserts.size(), copy.ssaIden});
+        }
+    }
+
+    if (!chain.hasElse) {
+        //no else: the last condition failing lands here and keeps the old values
+        DagNode skip{nullptr, chainLabel(chain, "skip").substr(1), MetaData{}};
+        skip.immutable = true;
+        skip.asmOutput = finalizeAsm(skip.ssaIden, skip.metaData,
+                                     CodeGen::label(chainLabel(chain, "next" + std::to_string(chain.conditions))));
+        addNode(skip);
+        for (auto& merge : merges) {
+            addNode(makeCopy(merge, merge.oldName, "skip"));
+        }
+    }
+
+    DagNode end{nullptr, chainLabel(chain, "end").substr(1), MetaData{}};
+    end.immutable = true;
+    end.asmOutput = finalizeAsm(end.ssaIden, end.metaData, CodeGen::label(chainLabel(chain, "end")));
+    addNode(end);
+    for (auto& merge : merges) {
+        addNode(merge.slot);
+    }
+
+    //the branch copies go back where each branch ended (before its jump); insert back to front,
+    //so the positions recorded earlier are still right when used
     std::sort(inserts.begin(), inserts.end(), [](const Insert& a, const Insert& b) {
         return a.pos != b.pos ? a.pos > b.pos : a.index > b.index;
     });
     for (const auto& insert : inserts) {
         order.insert(order.begin() + insert.pos, insert.name);
     }
+}
+
+
+size_t DeadCodeElim::reserveSlot(const std::string& name, const MetaData& data) {
+    //int32 -> 4 bytes, bool -> 1 byte, at an address that is a multiple of its size
+    size_t size = data.alignment;
+    stackDepth = (stackDepth + size + size - 1) / size * size;
+    slotOffsets[name] = stackDepth;
+    return stackDepth;
+}
+
+
+std::vector<std::string> DeadCodeElim::finalizeAsm(const std::string& name, const MetaData& data,
+                                                   const std::vector<std::string>& lines) {
+    //rsp is always set relative to rbp, never moved by `sub rsp, n`, so this code stays right
+    //whichever nodes before it the sweep removes
+    auto rspAt = [](size_t depth) {
+        return depth == 0 ? std::string("    mov rsp, rbp") : "    lea rsp, [rbp-" + std::to_string(depth) + "]";
+    };
+
+    std::vector<std::string> out;
+    for (auto line : lines) {
+        if (line == CodeGen::allocMarker) {
+            auto at = reserveSlot(name, data);
+            out.push_back(rspAt(at) + "            ; make room for " + name + " (" + data.type + ", "
+                          + std::to_string(data.alignment) + " bytes)");
+        } else if (line == CodeGen::alignBeforeCall) {
+            //rbp is 16-byte aligned, so rsp is too when its depth below rbp is a multiple of 16
+            out.push_back(rspAt((stackDepth + 15) / 16 * 16) + "            ; 16-byte align rsp for the call");
+        } else if (line == CodeGen::alignAfterCall || line == CodeGen::syncMarker) {
+            out.push_back(rspAt(stackDepth));
+        } else {
+            //[v_a_3] -> [rbp-24]
+            const std::string prefix = "[" + CodeGen::slot("");
+            for (size_t at = line.find(prefix); at != std::string::npos; at = line.find(prefix, at + 1)) {
+                auto close = line.find(']', at);
+                auto slotName = line.substr(at + prefix.size(), close - at - prefix.size());
+                if (auto it = slotOffsets.find(slotName); it != slotOffsets.end()) {
+                    line.replace(at, close - at + 1, "[rbp-" + std::to_string(it->second) + "]");
+                }
+            }
+            out.push_back(line);
+        }
+    }
+    return out;
 }
 
 
@@ -334,55 +404,13 @@ void DeadCodeElim::writeAsm(const std::string& path) const {
         << "    push rbp\n"
         << "    mov rbp, rsp\n";
 
-    //every surviving value gets a slot its own size just below the previous one, made when it
-    //is computed; `depth` is how far below rbp rsp sits at this point in the program
-    std::unordered_map<std::string, size_t> offsets;
-    size_t depth = 0;
-    size_t callPadding = 0;
-
-    //[v_a_3] -> [rbp-24]
-    auto resolve = [&](std::string line) {
-        const std::string prefix = "[" + CodeGen::slot("");
-        for (size_t at = line.find(prefix); at != std::string::npos; at = line.find(prefix, at + 1)) {
-            auto close = line.find(']', at);
-            auto name = line.substr(at + prefix.size(), close - at - prefix.size());
-            if (auto it = offsets.find(name); it != offsets.end()) {
-                line.replace(at, close - at + 1, "[rbp-" + std::to_string(it->second) + "]");
-            }
-        }
-        return line;
-    };
-
+    //every node's assembly was finished when the node was made; print the ones the sweep kept
     for (const auto& name : order) {
         auto it = graph.find(name);
         if (it == graph.end() || it->second.asmOutput.empty()) continue;
-
-        //int32 -> 4 bytes, bool -> 1 byte, placed at an address that is a multiple of its size
-        size_t slotAt = depth;
-        if (CodeGen::pushesValue(it->second.metaData)) {
-            size_t size = it->second.metaData.alignment;
-            slotAt = (depth + size + size - 1) / size * size;
-            offsets[name] = slotAt;
-        }
-
         out << '\n';
         for (const auto& line : it->second.asmOutput) {
-            if (line == CodeGen::allocMarker) {
-                out << "    sub rsp, " << slotAt - depth << '\n';
-                depth = slotAt;
-            } else if (line == CodeGen::alignBeforeCall) {
-                //rsp = rbp - depth, and rbp is 16-byte aligned
-                callPadding = (16 - depth % 16) % 16;
-                if (callPadding) out << "    sub rsp, " << callPadding << "                 ; 16-byte align rsp for the call\n";
-            } else if (line == CodeGen::alignAfterCall) {
-                if (callPadding) out << "    add rsp, " << callPadding << '\n';
-            } else if (line == CodeGen::syncMarker) {
-                //a jump can land here from code that made fewer slots; reset rsp to this point's depth
-                if (depth == 0) out << "    mov rsp, rbp\n";
-                else out << "    lea rsp, [rbp-" << depth << "]\n";
-            } else {
-                out << resolve(line) << '\n';
-            }
+            out << line << '\n';
         }
     }
 
