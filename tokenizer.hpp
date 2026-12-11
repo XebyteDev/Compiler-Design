@@ -30,7 +30,7 @@ public:
 
     };
 private:
-    const std::unordered_set<char> delimiters={'+','-',' ',':','*','/',';','(',')','"',',','='};
+    const std::unordered_set<char> delimiters={'+','-',' ',':','*','/',';','(',')','"',',','=','<','>','!','%'};
 
     ssize_t computeOffset(const std::string& input, ssize_t* offset);
 

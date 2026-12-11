@@ -3,51 +3,108 @@
 //
 
 #pragma once
+#include <tuple>
 #include "oracleCreator.hpp"
+#include "scopeTracker.hpp"
 
 using Node = OracleCreator::Node;
 
-struct MetaData {
-   std::string type;
-   int suffix;
-   size_t alignment;
 
+struct DagNode {
+    const Node* line;
+    std::vector<std::string> asmOutput;
+    std::vector<std::string> dependencies;
+    std::string ssaIden;
+    MetaData metaData;
+    bool immutable;
 
-    static constexpr auto getType(const Node* node) {
-        return node->children.at(0)->children.at(1)->lexeme;
+    DagNode(const Node* line, std::string name, MetaData metaData):
+            line(line), ssaIden(name) ,metaData(metaData)
+    {
+            dependencies = {};
+            immutable = false;
     }
 
-    static constexpr auto getAlignment(std::string& type) {
-        return type == "int32" ? 4
-                : type == "string80" ? 9 //8 bytes for address, 1 byte for length
-                    : type == "bool" ? 1
-                        : throw std::runtime_error("not a valid datatype passed in");
+    void insertDependencies(std::string DagNodes);
+
+    constexpr void lock() {
+        immutable=true;
     }
 
-    MetaData(const Node* node): type(getType(node)), suffix(0), alignment(getAlignment(type)) {}
 
 };
 
-static constexpr auto getName(const Node* node) {
+
+
+static auto getName(const Node* node) {
     while (node->data != "name" && !node->children.empty()) {
+
         node = node->children.at(0);
+    }
+    if (node->lexeme == "plz" || node->lexeme == "thx") {
+        std::string ssa= "if";
+        return ssa;
     }
     return node->lexeme;
 }
 
+ using Tracker= std::unordered_map<std::string,MetaData>;
 
 class DeadCodeElim {
 
-    std::unordered_map<std::string, MetaData> idenTable;
     //string is the unique ssa identifier , the first int is where it was generated,
     //and the second int is where it was last used
-    std::map<std::string, int[2]> SSATable;
+    std::map<std::string, int*> SSATable;
+
+    //an if / elif / else chain that is still being read
+    struct IfChain {
+        int id;
+        //every variable visible when the chain started, with its SSA version then
+        std::vector<std::tuple<std::string, MetaData*, int>> before;
+        //where in `order` the merged values get their stack slots: before the first condition,
+        //so the slots exist (and sit above rsp) on every path through the chain
+        size_t startPos;
+        //each finished branch: where in `order` it ends, and every variable's version there
+        std::vector<std::pair<size_t, std::vector<int>>> branchEnds;
+        int conditions = 0;   //if + elifs so far
+        bool hasElse = false;
+        bool awaitingNext = false;   //a branch just ended; an elif/else may follow
+    };
+    std::vector<IfChain> chains;   //nested chains, innermost last
+    int nextChainId = 0;
+
+    std::string chainLabel(const IfChain& chain, const std::string& what) const {
+        return ".if" + std::to_string(chain.id) + "_" + what;
+    }
+    void addNode(const DagNode& node);
+    void lockFrom(const std::unordered_set<std::string>& names);
+    void addCondition(Node* line, int lineNum, ScopeTracker& st, const std::string& keyword);
+    void finishChain(int lineNum, ScopeTracker& st);
 
 public:
-    void updateIdenTable(const Node *root);
-    void updateSSA(const Node* root, int lineNum);
+    //if (cond) plz / elif (cond) plz / else plz: call before opening the block's scope.
+    //elif/else return false when there is no if chain for them to continue
+    void beginIf(Node* line, int lineNum, ScopeTracker& st);
+    bool beginElif(Node* line, int lineNum, ScopeTracker& st);
+    bool beginElse(int lineNum);
+    //the thx closing one of those blocks; chainContinues = the next line is an elif or else
+    void endBranch(int lineNum, ScopeTracker& st, bool chainContinues);
 
-    std::unordered_set<std::string> findDependencies(Node *root);
+    void updateIdenTable(const Node *root, ScopeTracker& st);
+    void updateSSA(const Node* root, int lineNum, ScopeTracker& st);
 
+    std::unordered_set<std::string> findDependencies(Node *root, ScopeTracker& st);
+
+    void lockDAG(Node* root, size_t i, ScopeTracker& st);
+
+    std::unordered_map<std::string,DagNode> graph;
+    //SSA names in the order they were created; graph itself has no order
+    std::vector<std::string> order;
+
+    //writes the asmOutput of every node still in the graph, in program order, as one NASM file;
+    //call after the sweep
+    void writeAsm(const std::string& path) const;
+
+    DeadCodeElim() {}
 };
 

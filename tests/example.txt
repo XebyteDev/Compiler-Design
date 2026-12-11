@@ -12,13 +12,15 @@
     c = 5;
     c = b + a;
     plz
-       # a:int32 = 1;
+       a:int32 = 1;
         print(b);
         print(a);
         a = 666;
-       # print(a);
+       print(a);
     thx
     #print(a);
     #print(b);
-    #print(c);
+    # print(c);
     c = 3;
+
+

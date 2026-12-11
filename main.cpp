@@ -4,11 +4,13 @@
 #include <fstream>
 #include "printer.hpp"
 #include "deadCodeElim.hpp"
+#include "scopeTracker.hpp"
 int main() {
     Tokenizer t;
     OracleCreator oc;
     DeadCodeElim dc;
-    std::ifstream input("../tests/example.txt");
+    ScopeTracker st; //the constructor already enters the global scope
+    std::ifstream input("../tests/inputs_optimize.txt");
     std::vector<Node*> lines;
     auto oracle= oc.generateOracleTable();
 
@@ -45,9 +47,20 @@ int main() {
             }
             auto tokens = t.tokenize(line);
         std::cout<<line<<std::endl;
-        if (!tokens.empty()) {
+        //a whitespace-only line (e.g. the end of the file) tokenizes to just eof
+        if (tokens.size() > 1) {
             //this tree went through its first reduction steps and is functionally ready to be used as a IR
             auto root = oc.parse(tokens,oracle);
+            if (root==nullptr) {
+                std::cerr<<"syntax error, skipping:"<<line<<std::endl;
+                //its thx is still coming, so a skipped line that opens a block must still open a scope
+                if (line.ends_with("plz")) {
+                    auto* open = new Node("plz", OracleCreator::productionType::Terminal);
+                    open->lexeme = "plz";
+                    lines.push_back(open);
+                }
+                continue;
+            }
             root=root->children.at(0);
             //the print function was made by prompting claude because I hate interfaces
             printTree(root);
@@ -57,26 +70,92 @@ int main() {
         }
     }while (input.good());
 
+    //Line[if, ...], Line[elif, ...], Line[else, plz] -> "if" / "elif" / "else"; "" for anything else
+    auto keyword = [](const Node* n) -> std::string {
+        if (n->data != "Line" || n->children.empty()) return "";
+        const auto& head = n->children[0]->data;
+        return head == "if" || head == "elif" || head == "else" ? head : "";
+    };
+    //one entry per open plz: true if it belongs to an if/elif/else
+    std::vector<bool> blockIsBranch;
+
     for (int i =0; i<lines.size(); i++) {
         const auto& line = lines.at(i);
 
-
-        if (line->children.empty()) {
+        auto kw = keyword(line);
+        if (!kw.empty()) {
+            bool isBranch = true;
+            if (kw == "if") dc.beginIf(line, i, st);
+            else if (kw == "elif") isBranch = dc.beginElif(line, i, st);
+            else isBranch = dc.beginElse(i);
+            //either way the line ends in plz, so it opens a block
+            st.newScope(true);
+            blockIsBranch.push_back(isBranch);
             continue;
         }
+
+        if (line->data=="Line") {
+            dc.lockDAG(line,i, st);
+        }
+        if (line->data == "plz") {
+            st.newScope(true);
+            blockIsBranch.push_back(false);
+            dc.updateSSA(line, i, st);
+            continue;
+        }
+        if (line->data == "thx") {
+            bool closesBranch = !blockIsBranch.empty() && blockIsBranch.back();
+            if (!blockIsBranch.empty()) blockIsBranch.pop_back();
+            st.newScope(false);
+            if (closesBranch) {
+                //the chain goes on if the next line is an elif or else
+                bool continues = i + 1 < lines.size()
+                    && (keyword(lines[i + 1]) == "elif" || keyword(lines[i + 1]) == "else");
+                dc.endBranch(i, st, continues);
+            } else {
+                dc.updateSSA(line,i, st);
+            }
+            continue;
+        }
+
+
             //declareVar
             if (line->children[0]->lexeme == ":") {
-                dc.updateIdenTable(line);
+                dc.updateIdenTable(line, st);
             }
         //assignVar
         if (line->lexeme == "=") {
-            dc.updateSSA(line,i);
+            dc.updateSSA(line,i, st);
         }
+
 
         printTree(line);
         std::cout.flush();
-
     }
+
+    std::vector<std::string> marked;
+    for (auto node: dc.graph ) {
+        if (node.second.immutable) {
+            continue;
+        }
+        marked.push_back(node.first);
+    }
+    for (auto identifier : marked) {
+        dc.graph.erase(identifier);
+    }
+
+
+    //drop names the sweep erased, then print what's left in program order
+    std::erase_if(dc.order, [&](const std::string& name) { return !dc.graph.contains(name); });
+    for (const auto& name : dc.order) {
+        std::cout<<name<<std::endl;
+    }
+
+    //next to tests/, like the input path above (relative to where the program runs)
+    dc.writeAsm("../output.asm");
+
+
+
 
 
 

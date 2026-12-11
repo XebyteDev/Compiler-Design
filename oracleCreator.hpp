@@ -30,7 +30,7 @@ private:
     const std::map<std::string,std::vector<std::string>> productions
         {
             {"Goal",{"Line"}},
-            {"Line",{"name LinePrime","fun FunctionDecl","if BoolCondPlz","plz"," thx"}},
+            {"Line",{"name LinePrime","fun FunctionDecl","if BoolCondPlz","elif BoolCondPlz","else plz","plz"," thx"}},
             {"FunctionDecl", {"name FunctionMore"}},
             {"FunctionMore", {"( Params ) FunctionStuff"}},
             {"FunctionStuff", {": Type plz"}},

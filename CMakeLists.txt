@@ -17,4 +17,6 @@ add_executable(complier_design main.cpp
         scopeTracker.hpp
         deadCodeElim.cpp
         deadCodeElim.hpp
+        codeGen.cpp
+        codeGen.hpp
 )

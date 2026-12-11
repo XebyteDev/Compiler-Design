@@ -17,6 +17,11 @@ ssize_t Tokenizer::computeOffset(const std::string &input, ssize_t* start) {
         (*start)++;
     }
     auto offset=(*start);
+    //two-character comparisons (== != <= >=) are one token, not two
+    if (offset + 1 < input.length() && input.at(offset + 1) == '='
+        && std::string("=!<>").find(input.at(offset)) != std::string::npos) {
+        return offset + 2;
+    }
     if (delimiters.contains(input.at(offset))) {
         return offset + 1;
     }
